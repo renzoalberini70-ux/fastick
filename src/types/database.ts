@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "access_token": string,"canal": Database["public"]['Enums']["canal_venta"],"cantidad_entradas": number,"created_at": string,"email": string,"estado_pago": Database["public"]['Enums']["estado_pago_orden"],"event_id": string,"id": string,"monto_total": number,"pago_externo_id": string | null,"paid_at": string | null,"price_tier_id": string,"reservada_hasta": string | null,"vendedor_id": string | null
+                    "access_token": string,"canal": Database["public"]['Enums']["canal_venta"],"cantidad_entradas": number,"created_at": string,"email": string,"entradas_enviadas_at": string | null,"estado_pago": Database["public"]['Enums']["estado_pago_orden"],"event_id": string,"id": string,"monto_total": number,"pago_externo_id": string | null,"paid_at": string | null,"price_tier_id": string,"reservada_hasta": string | null,"vendedor_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "access_token"?: string,"canal"?: Database["public"]['Enums']["canal_venta"],"cantidad_entradas": number,"created_at"?: string,"email": string,"estado_pago"?: Database["public"]['Enums']["estado_pago_orden"],"event_id": string,"id"?: string,"monto_total": number,"pago_externo_id"?: string | null,"paid_at"?: string | null,"price_tier_id": string,"reservada_hasta"?: string | null,"vendedor_id"?: string | null
+                    "access_token"?: string,"canal"?: Database["public"]['Enums']["canal_venta"],"cantidad_entradas": number,"created_at"?: string,"email": string,"entradas_enviadas_at"?: string | null,"estado_pago"?: Database["public"]['Enums']["estado_pago_orden"],"event_id": string,"id"?: string,"monto_total": number,"pago_externo_id"?: string | null,"paid_at"?: string | null,"price_tier_id": string,"reservada_hasta"?: string | null,"vendedor_id"?: string | null
                   }
                   Update: {
-                    "access_token"?: string,"canal"?: Database["public"]['Enums']["canal_venta"],"cantidad_entradas"?: number,"created_at"?: string,"email"?: string,"estado_pago"?: Database["public"]['Enums']["estado_pago_orden"],"event_id"?: string,"id"?: string,"monto_total"?: number,"pago_externo_id"?: string | null,"paid_at"?: string | null,"price_tier_id"?: string,"reservada_hasta"?: string | null,"vendedor_id"?: string | null
+                    "access_token"?: string,"canal"?: Database["public"]['Enums']["canal_venta"],"cantidad_entradas"?: number,"created_at"?: string,"email"?: string,"entradas_enviadas_at"?: string | null,"estado_pago"?: Database["public"]['Enums']["estado_pago_orden"],"event_id"?: string,"id"?: string,"monto_total"?: number,"pago_externo_id"?: string | null,"paid_at"?: string | null,"price_tier_id"?: string,"reservada_hasta"?: string | null,"vendedor_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -250,8 +250,23 @@ isOneToOne: false
             "activar_tanda":
 { Args: { "p_tier_id": string }; Returns: undefined
                            },
+"confirmar_orden_pagada":
+{ Args: { "p_order_id": string,"p_pago_externo_id": string }; Returns: Json
+                           },
+"crear_orden":
+{ Args: { "p_cantidad": number,"p_email": string,"p_slug": string }; Returns: Json
+                           },
+"crear_venta_manual":
+{ Args: { "p_cantidad": number,"p_email": string,"p_event_id": string }; Returns: Json
+                           },
 "generar_token":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"obtener_entradas":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"obtener_evento_publico":
+{ Args: { "p_slug": string }; Returns: Json
                            }
           }
           Enums: {

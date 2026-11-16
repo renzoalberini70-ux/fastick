@@ -9,10 +9,19 @@ import { EventsListPage } from '@/pages/dashboard/EventsListPage'
 import { HomePage } from '@/pages/HomePage'
 import { InicioPorRol } from '@/pages/InicioPorRol'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { CheckoutMockPage } from '@/pages/public/CheckoutMockPage'
+import { EntradasPage } from '@/pages/public/EntradasPage'
+import { EventPage } from '@/pages/public/EventPage'
 import { SinAccesoPage } from '@/pages/SinAccesoPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+
+  // Público (comprador sin cuenta)
+  { path: '/e/:slug', element: <EventPage /> },
+  { path: '/checkout/:token', element: <CheckoutMockPage /> },
+  { path: '/entradas/:token', element: <EntradasPage /> },
+
   { path: '/login', element: <LoginPage /> },
   { path: '/registro', element: <RegisterPage /> },
   { path: '/inicio', element: <InicioPorRol /> },

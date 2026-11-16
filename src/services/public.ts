@@ -1,0 +1,43 @@
+import { supabase } from '@/lib/supabase'
+import type { EntradasDetalle, EventoPublicoDetalle, ResultadoOrden } from '@/types/compra'
+
+export async function obtenerEventoPublico(slug: string): Promise<EventoPublicoDetalle | null> {
+  const { data, error } = await supabase.rpc('obtener_evento_publico', { p_slug: slug })
+  if (error) throw error
+  return data as EventoPublicoDetalle | null
+}
+
+/** Reserva stock + créditos y devuelve la URL de pago (Edge Function crear-orden). */
+export async function crearOrden(slug: string, cantidad: number, email: string): Promise<ResultadoOrden> {
+  const { data, error } = await supabase.functions.invoke<ResultadoOrden>('crear-orden', {
+    body: { slug, cantidad, email },
+  })
+  if (error || !data) return { ok: false, motivo: 'ERROR_INTERNO' }
+  return data
+}
+
+export async function obtenerEntradas(token: string): Promise<EntradasDetalle | null> {
+  const { data, error } = await supabase.rpc('obtener_entradas', { p_token: token })
+  if (error) throw error
+  return data as EntradasDetalle | null
+}
+
+/** SOLO desarrollo: simula la confirmación de la pasarela. */
+export async function pagarMock(token: string): Promise<{ ok: boolean; motivo?: string }> {
+  const { data, error } = await supabase.functions.invoke<{ ok: boolean; motivo?: string }>('mock-pagar', {
+    body: { access_token: token },
+  })
+  if (error || !data) return { ok: false, motivo: 'ERROR_INTERNO' }
+  return data
+}
+
+export async function reenviarEntradas(token: string): Promise<{ ok: boolean; motivo?: string }> {
+  const { data, error } = await supabase.functions.invoke<{ ok: boolean; motivo?: string }>('enviar-entradas', {
+    body: { access_token: token },
+  })
+  if (error) {
+    const status = (error as { context?: Response }).context?.status
+    return { ok: false, motivo: status === 429 ? 'ESPERA_UN_MINUTO' : 'ERROR' }
+  }
+  return data ?? { ok: false }
+}

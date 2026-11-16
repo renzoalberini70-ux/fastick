@@ -424,3 +424,20 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# -----------------------------------------------------------------------------
+# Edge Functions de FastTick
+# verify_jwt = false: las claves publishable no son JWT. Cada función valida
+# por su cuenta (token de orden, JWT de usuario vía auth.getUser o firma del webhook).
+# -----------------------------------------------------------------------------
+[functions.crear-orden]
+verify_jwt = false
+
+[functions.mock-pagar]
+verify_jwt = false
+
+[functions.enviar-entradas]
+verify_jwt = false
+
+[functions.crear-venta-manual]
+verify_jwt = false

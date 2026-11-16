@@ -73,6 +73,8 @@ CRUD de paquetes de crédito (cantidad y precio por crédito, 100% editable), li
 
 Cada productora define cómo cobra sus propias entradas (Mercado Pago Connect / Stripe Connect / manual). **Dejar para el final del desarrollo** — es la parte más compleja (OAuth con la pasarela, split de pagos, etc.). Mientras tanto se puede mockear o dejar un solo método global para poder avanzar con el resto.
 
+**Estado actual (mock):** con el secreto `PAGOS_MOCK=true`, la Edge Function `crear-orden` devuelve un checkout interno (`/checkout/:token`) y la Edge Function `mock-pagar` simula el webhook llamando a la misma lógica de confirmación (`confirmarPago` en `supabase/functions/_shared/entradas.ts` → RPC `confirmar_orden_pagada`). **`PAGOS_MOCK` nunca debe estar en `true` en producción.**
+
 ### 3.7 Vista previa del link del evento (WhatsApp, Instagram, etc.)
 
 Los links `/e/:slug` se comparten mucho por redes y mensajería. Como la app es una SPA de Vite, el `index.html` no trae las meta tags del evento y los crawlers de vista previa (que no ejecutan JavaScript) no verían ni el flyer ni el nombre.
@@ -98,7 +100,8 @@ El modelo relacional vive en PostgreSQL de Supabase. No usar Prisma ni `schema.p
 - **`events`** — `id`, `productora_id`, `nombre`, `descripcion`, `fecha`, `lugar`, `imagen_url`, `slug` (único), `estado` (`BORRADOR` | `PUBLICADO` | `FINALIZADO`), `created_at`.
 - **`event_vendedores`** (invitación/membresía de vendedor a un evento) — `id`, `event_id`, `email`, `user_id` (nullable hasta aceptar, FK a `profiles.id`), `estado` (`PENDIENTE` | `ACEPTADA` | `REVOCADA`), `token` (único, link de invitación), `invited_at`, `accepted_at`. Único por `(event_id, email)`.
 - **`price_tiers`** (tanda) — `id`, `event_id`, `nombre`, `precio`, `cantidad_total` (límite de QRs de la tanda, `CHECK > 0`), `cantidad_vendida` (`CHECK cantidad_vendida <= cantidad_total`), `orden`, `estado` (`PENDIENTE` | `VIGENTE` | `AGOTADA` | `CERRADA`), `fecha_limite` (`timestamptz`, nullable), `activada_at` (nullable), `activacion` (`AUTOMATICA` | `MANUAL`, nullable — cómo pasó a vigente). Índice único parcial para garantizar **una sola tanda `VIGENTE` por evento**: `UNIQUE (event_id) WHERE estado = 'VIGENTE'`.
-- **`orders`** (compra) — `id`, `event_id`, `price_tier_id`, `email`, `cantidad_entradas`, `monto_total`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO` | `EXPIRADO` | `REEMBOLSO_PENDIENTE`), `reservada_hasta` (`timestamptz`, nullable — solo para órdenes online `PENDIENTE`), `access_token` (único, aleatorio), `canal` (`ONLINE` | `MANUAL`), `vendedor_id` (nullable, quién la cargó si fue venta manual), `pago_externo_id` (nullable, único — id del pago en la pasarela, para idempotencia del webhook), `created_at`, `paid_at`.
+- **`orders`** (compra) — `id`, `event_id`, `price_tier_id`, `email`, `cantidad_entradas`, `monto_total`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO` | `EXPIRADO` | `REEMBOLSO_PENDIENTE`), `reservada_hasta` (`timestamptz`, nullable — solo para órdenes online `PENDIENTE`), `access_token` (único, aleatorio), `canal` (`ONLINE` | `MANUAL`), `vendedor_id` (nullable, quién la cargó si fue venta manual), `pago_externo_id` (nullable, único — id del pago en la pasarela, para idempotencia del webhook), `created_at`, `paid_at`, `entradas_enviadas_at` (nullable — último envío del email con QRs; limita reenvíos a 1 por minuto).
+- **`private.configuracion`** (una sola fila, no expuesta por la API) — `reserva_minutos` (default 15), `max_entradas_por_compra` (default 20, tope por compra online para evitar que alguien reserve todo el stock).
 - **`tickets`** — `id`, `order_id`, `codigo_qr` (UUID único), `estado` (`VALIDO` | `USADO`), `used_at`, `created_at`.
 - **`credit_packages`** — `id`, `nombre`, `cantidad_creditos`, `precio_por_credito`, `activo` (editable por Superadmin; precios iniciales en sección 5).
 - **`credit_transactions`** — `id`, `productora_id`, `credit_package_id`, `cantidad_creditos`, `monto_pagado`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO`), `pago_externo_id` (nullable, único), `created_at`, `paid_at`. Guarda cantidad y monto al momento de la compra (el paquete puede editarse después).
@@ -259,4 +262,5 @@ La estructura exacta puede evolucionar, pero debe respetar la separación entre 
 - ¿La comisión de FastTick es solo la venta de créditos, o además se queda con un % de cada venta?
 - ¿Las entradas se pueden transferir/revender entre compradores?
 - ¿Hace falta control de acceso en la puerta (escaneo de QR) como parte del MVP o es una fase 2?
-- Duración de la reserva: se asumen 15 minutos (configurable).
+- Duración de la reserva: se asumen 15 minutos (configurable en `private.configuracion`).
+- Tope de entradas por compra online: se asumen 20 (configurable en `private.configuracion`). Las ventas manuales de vendedores tienen tope técnico de 1000 por carga.
