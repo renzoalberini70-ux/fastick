@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { ImagePlus } from 'lucide-react'
+import { ImagePlus, RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth-context'
 import { ButtonLink } from '@/components/ButtonLink'
@@ -16,7 +16,7 @@ import { mensajeError } from '@/lib/errors'
 import { inputLocalToIso, isoToInputLocal } from '@/lib/format'
 import { generarSlug, SLUG_REGEX } from '@/lib/slug'
 import { actualizarEvento, crearEvento, obtenerEvento } from '@/services/events'
-import { subirFlyer } from '@/services/flyers'
+import { borrarFlyer, subirFlyer } from '@/services/flyers'
 import type { Evento } from '@/types'
 
 /** Alta (/panel/eventos/nuevo) y edición (/panel/eventos/:id/editar) de un evento. */
@@ -55,10 +55,21 @@ function EventForm({ evento }: { evento?: Evento }) {
     if (!slugEditado) setSlug(valor.trim() ? generarSlug(valor) : '')
   }
 
-  function onArchivo(file: File | undefined) {
+  function onArchivo(input: HTMLInputElement) {
+    const file = input.files?.[0]
+    // Limpiamos el input para que volver a elegir el mismo archivo también funcione.
+    input.value = ''
     if (!file) return
+    if (!file.type.startsWith('image/')) return setError('El flyer tiene que ser una imagen (JPG, PNG o WebP).')
+    setError(null)
     setArchivo(file)
     setPreview(URL.createObjectURL(file))
+  }
+
+  function quitarFlyer() {
+    setArchivo(null)
+    setImagenUrl(null)
+    setPreview(null)
   }
 
   async function onSubmit(e: FormEvent) {
@@ -95,6 +106,8 @@ function EventForm({ evento }: { evento?: Evento }) {
         navigate(`/panel/eventos/${creado.id}`, { replace: true })
       } else {
         await actualizarEvento(evento.id, datos)
+        // Si el flyer se quitó o se reemplazó, borramos la imagen vieja del almacenamiento.
+        if (evento.imagen_url && evento.imagen_url !== url) await borrarFlyer(evento.imagen_url)
         toast.success('Cambios guardados')
         await queryClient.invalidateQueries({ queryKey: ['evento', evento.id] })
         await queryClient.invalidateQueries({ queryKey: ['eventos'] })
@@ -157,25 +170,39 @@ function EventForm({ evento }: { evento?: Evento }) {
 
           <div className="space-y-2">
             <Label htmlFor="flyer">Flyer</Label>
-            <label
-              htmlFor="flyer"
-              className="flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed p-4 text-sm text-muted-foreground hover:bg-muted/50"
-            >
-              {preview ? (
+            {preview ? (
+              <div className="flex flex-col items-center gap-3 rounded-lg border p-4 sm:flex-row sm:items-end">
                 <img src={preview} alt="Vista previa del flyer" className="max-h-72 rounded-md object-contain" />
-              ) : (
-                <>
-                  <ImagePlus className="size-6" />
-                  Subí una imagen (se optimiza automáticamente)
-                </>
-              )}
-            </label>
+                <div className="flex gap-2 sm:flex-col">
+                  <label
+                    htmlFor="flyer"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition-colors hover:bg-muted"
+                  >
+                    <RefreshCw className="size-4" /> Cambiar
+                  </label>
+                  <Button type="button" variant="destructive" onClick={quitarFlyer}>
+                    <Trash2 /> Quitar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="flyer"
+                className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
+              >
+                <ImagePlus className="size-6" />
+                Subí una imagen (se optimiza automáticamente)
+                {!esNuevo && evento.imagen_url && (
+                  <span className="text-xs">El flyer anterior se va a borrar al guardar.</span>
+                )}
+              </label>
+            )}
             <input
               id="flyer"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="sr-only"
-              onChange={(e) => onArchivo(e.target.files?.[0])}
+              onChange={(e) => onArchivo(e.currentTarget)}
             />
           </div>
 

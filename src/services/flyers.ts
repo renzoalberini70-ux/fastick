@@ -18,3 +18,18 @@ export async function subirFlyer(productoraId: string, file: File): Promise<stri
 
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
 }
+
+/**
+ * Borra un flyer del bucket a partir de su URL pública. Si la URL no es de
+ * nuestro bucket (o el archivo ya no existe) no hace nada. Nunca lanza error:
+ * borrar la imagen vieja es limpieza, no debe frenar el guardado del evento.
+ */
+export async function borrarFlyer(urlPublica: string): Promise<void> {
+  const marca = `/storage/v1/object/public/${BUCKET}/`
+  const i = urlPublica.indexOf(marca)
+  if (i === -1) return
+  const path = decodeURIComponent(urlPublica.slice(i + marca.length).split('?')[0] ?? '')
+  if (!path) return
+  const { error } = await supabase.storage.from(BUCKET).remove([path])
+  if (error) console.warn('No se pudo borrar el flyer anterior', error)
+}
