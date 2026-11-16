@@ -34,7 +34,7 @@ export function crearEventoPublicado(opts: { creditos: number; stock: number; pr
 
 const API = 'http://127.0.0.1:55421'
 
-function claveLocal(nombre: 'SERVICE_ROLE_KEY' | 'PUBLISHABLE_KEY'): string {
+export function claveLocal(nombre: 'SERVICE_ROLE_KEY' | 'PUBLISHABLE_KEY'): string {
   const env = execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], { encoding: 'utf8', shell: true })
   const linea = env.split('\n').find((l) => l.startsWith(`${nombre}=`))
   if (!linea) throw new Error(`No encontré ${nombre} en supabase status`)

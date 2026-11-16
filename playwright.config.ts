@@ -10,6 +10,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: 'list',
+  // Al terminar, borra las cuentas y eventos de prueba (no toca cuentas reales).
+  globalTeardown: './e2e/limpieza.ts',
   // La primera carga tras reiniciar Vite optimiza dependencias y puede tardar.
   expect: { timeout: 10_000 },
   use: {
