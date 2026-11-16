@@ -238,7 +238,7 @@ isOneToOne: false
           Views: {
             "eventos_publicos": {
                   Row: {
-                    "descripcion": string | null,"fecha": string,"id": string,"imagen_url": string | null,"lugar": string | null,"nombre": string,"slug": string
+                    "descripcion": string | null,"fecha": string,"id": string,"imagen_url": string | null,"lugar": string | null,"nombre": string,"precio_vigente": number | null,"productora": string | null,"slug": string
                   }
                   ComputedFields: never
                   Relationships: [

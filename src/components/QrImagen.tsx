@@ -2,7 +2,18 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 
 /** Muestra un QR. Solo visualización: la validación real se hace en el backend al escanear. */
-export function QrImagen({ valor, size = 240, alt }: { valor: string; size?: number; alt: string }) {
+export function QrImagen({
+  valor,
+  size = 240,
+  alt,
+  fluido = false,
+}: {
+  valor: string
+  size?: number
+  alt: string
+  /** Ocupa el ancho del contenedor en lugar de un tamaño fijo. */
+  fluido?: boolean
+}) {
   const [src, setSrc] = useState<string | null>(null)
 
   useEffect(() => {
@@ -15,6 +26,9 @@ export function QrImagen({ valor, size = 240, alt }: { valor: string; size?: num
     }
   }, [valor, size])
 
+  if (fluido) {
+    return src ? <img src={src} alt={alt} className="aspect-square h-auto w-full" /> : <div className="aspect-square w-full" />
+  }
   if (!src) return <div style={{ width: size, height: size }} className="animate-pulse rounded-lg bg-muted" />
   return <img src={src} width={size} height={size} alt={alt} className="rounded-lg" />
 }

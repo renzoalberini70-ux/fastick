@@ -6,9 +6,10 @@ test('comprador: compra 3 entradas sin registrarse y recibe los QR', async ({ pa
   const email = `comprador-${Date.now()}@e2e.fasttick`
 
   await page.goto(`/e/${slug}`)
-  await expect(page.getByRole('heading', { name: 'Fiesta E2E' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Fiesta E2E' })).toBeVisible()
   await expect(page.getByText('$ 4.000,00', { exact: true })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Comprar entradas' }).click()
   await page.getByRole('button', { name: 'Más entradas' }).click()
   await page.getByRole('button', { name: 'Más entradas' }).click()
   await expect(page.getByTestId('cantidad')).toHaveText('3')
@@ -39,6 +40,7 @@ test('comprador: compra 3 entradas sin registrarse y recibe los QR', async ({ pa
 test('comprador: el selector no supera stock ni créditos, y sin créditos el evento se ve agotado', async ({ page }) => {
   const conPocos = crearEventoPublicado({ creditos: 2, stock: 100 })
   await page.goto(`/e/${conPocos.slug}`)
+  await page.getByRole('button', { name: 'Comprar entradas' }).click()
   await page.getByRole('button', { name: 'Más entradas' }).click()
   await expect(page.getByTestId('cantidad')).toHaveText('2')
   await expect(page.getByRole('button', { name: 'Más entradas' })).toBeDisabled()
@@ -46,7 +48,7 @@ test('comprador: el selector no supera stock ni créditos, y sin créditos el ev
 
   const sinCreditos = crearEventoPublicado({ creditos: 0, stock: 100 })
   await page.goto(`/e/${sinCreditos.slug}`)
-  await expect(page.getByText('Agotado')).toBeVisible()
+  await expect(page.getByText('Agotado', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Comprar/ })).toHaveCount(0)
 })
 

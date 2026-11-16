@@ -25,7 +25,7 @@ export function LogoMark({ className, title }: { className?: string; title?: str
   )
 }
 
-/** Logo horizontal: isotipo violeta + "FastTick" en Bricolage Grotesque. El tamaño sigue al font-size (`text-xl` por defecto). */
+/** Logo horizontal: isotipo violeta + "FastTick" en Outfit. El tamaño sigue al font-size (`text-xl` por defecto). */
 export function Logo({ to = '/', className, sufijo }: { to?: string; className?: string; sufijo?: string }) {
   return (
     <Link

@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/outfit";
 @import "@fontsource/mansalva";
 
 @custom-variant dark (&:is(.dark *));
@@ -13,12 +13,12 @@
  * - Primario = violeta eléctrico #7c3aed (botones, foco, isotipo) con texto blanco.
  * - "acento" = magenta #c026d3 para rellenos (badges); "acento-claro" para texto magenta sobre oscuro.
  * - "uv" = violeta claro para íconos y texto violeta (el #7c3aed no alcanza contraste como texto chico).
- * - Tipografías: Inter (texto), Bricolage Grotesque (títulos), Mansalva (detalles manuscritos).
+ * - Tipografías: Inter (texto), Outfit (títulos), Mansalva (detalles manuscritos).
  * - <html> lleva la clase "dark" para que las variantes dark: de shadcn/ui apliquen.
  */
 @theme inline {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+    --font-heading: 'Outfit Variable', 'Inter Variable', ui-sans-serif, sans-serif;
     --font-marker: 'Mansalva', cursive;
 
     --color-uv: var(--uv);
@@ -147,4 +147,105 @@
 /* Borde punteado que separa el "talón" de una entrada. */
 @utility talon {
   border-top: 2px dashed var(--border);
+}
+
+/* =============================================================================
+ * Movimiento
+ * Curvas: "strong" para entradas rápidas que frenan suave; "settle/pop/slap" son
+ * resortes amortiguados (rebote leve, medio y fuerte).
+ * ========================================================================== */
+:root {
+  --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
+  --ft-settle: linear(0, 0.035, 0.123, 0.244, 0.379, 0.515, 0.643, 0.757, 0.854, 0.932, 0.991, 1.034, 1.062, 1.077, 1.083, 1.082, 1.076, 1.066, 1.055, 1.044, 1.033, 1.023, 1.014, 1.007, 1.002, 0.998, 0.995, 0.994, 0.993, 0.993, 0.994, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
+  --ft-pop: linear(0, 0.075, 0.26, 0.496, 0.734, 0.941, 1.095, 1.19, 1.231, 1.226, 1.191, 1.139, 1.082, 1.031, 0.99, 0.962, 0.948, 0.946, 0.952, 0.963, 0.976, 0.989, 0.999, 1.007, 1.011, 1.013, 1.012, 1.01, 1.007, 1.004, 1.001, 0.999, 0.998, 0.997, 0.997, 0.997, 1);
+  --ft-slap: linear(0, 0.128, 0.428, 0.779, 1.08, 1.274, 1.345, 1.312, 1.214, 1.093, 0.984, 0.912, 0.882, 0.889, 0.921, 0.962, 1.001, 1.028, 1.04, 1.039, 1.029, 1.015, 1.001, 0.991, 0.986, 0.986, 0.989, 0.994, 0.999, 1.003, 1.005, 1.005, 1.004, 1.002, 1.001, 0.999, 1);
+}
+
+@keyframes ft-reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ft-rise { from { opacity: 0; translate: 0 var(--rise, 22px); } to { opacity: 1; translate: 0; } }
+@keyframes ft-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ft-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ft-wipe { from { clip-path: inset(-50% 100% -50% -4%); } to { clip-path: inset(-50% -4%); } }
+@keyframes ft-ink { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes ft-marquee-y { to { translate: 0 -50%; } }
+@keyframes ft-deal { from { translate: -42% 6%; rotate: calc(var(--r, 0deg) - 14deg); } to { translate: 0; rotate: var(--r, 0deg); } }
+@keyframes ft-float { 0%, 100% { translate: 0; } 50% { translate: 0 var(--amp, -8px); } }
+@keyframes ft-slap { from { scale: 1.55; rotate: calc(var(--r, 0deg) + var(--throw, 18deg)); } to { scale: 1; rotate: var(--r, 0deg); } }
+@keyframes ft-pop { from { scale: 0.55; } to { scale: 1; } }
+@keyframes ft-spin { to { rotate: 360deg; } }
+@keyframes ft-kenburns { from { translate: 0; scale: 1; } to { translate: -3% -2%; scale: 1.12; } }
+
+/* Aparece al entrar en pantalla (la clase la agrega useReveal). */
+@utility reveal { opacity: 0; }
+@utility revelado { animation: ft-reveal 0.55s var(--ease-out-strong) var(--d, 0s) both; }
+@utility anim-reveal { animation: ft-reveal 0.55s var(--ease-out-strong) var(--d, 0s) both; }
+@utility anim-rise { animation: ft-rise 0.7s var(--ease-out-strong) var(--d, 0s) both; }
+@utility anim-fade { animation: ft-fade 0.9s var(--ease-out-strong) var(--d, 0s) both; }
+@utility anim-progress { transform-origin: left; animation: ft-progress var(--dur, 6s) linear both; }
+@utility anim-marquee-y { animation: ft-marquee-y var(--dur, 40s) linear infinite; }
+@utility anim-deal { rotate: var(--r, 0deg); animation: ft-deal 0.9s var(--ft-settle) var(--d, 0s) both, ft-fade 0.2s linear var(--d, 0s) both; }
+@utility anim-float { animation: ft-float var(--dur, 7s) var(--ease-in-out-strong) var(--d, 0s) infinite; }
+@utility anim-slap { rotate: var(--r, 0deg); animation: ft-slap 0.7s var(--ft-slap) var(--d, 0s) both, ft-fade 0.15s linear var(--d, 0s) both; }
+@utility anim-pop { animation: ft-pop 0.8s var(--ft-pop) var(--d, 0s) both, ft-fade 0.2s linear var(--d, 0s) both; }
+@utility anim-spin { animation: ft-spin var(--dur, 18s) linear infinite; }
+@utility anim-kenburns { animation: ft-kenburns 16s var(--ease-in-out-strong) infinite alternate; }
+
+/* Resaltador: trazo de marcador que se "pinta" de izquierda a derecha y el texto cambia de color detrás. */
+@utility resaltador {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  white-space: nowrap;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.08em -0.14em 0.02em -0.1em;
+    z-index: -1;
+    background: var(--primary);
+    border-radius: 0.18em 0.3em 0.22em 0.35em / 0.4em 0.25em 0.45em 0.3em;
+    rotate: -1.2deg;
+    animation: ft-wipe 0.6s var(--ease-in-out-strong) var(--d, 0s) both;
+  }
+}
+
+/* Profundidad con el mouse (las variables --mx/--my las setea useParallax). */
+@utility profundidad {
+  transform: translate3d(calc(var(--mx, 0) * var(--z, 0) * 14px), calc(var(--my, 0) * var(--z, 0) * 10px), 0);
+  transition: transform 0.9s var(--ease-out-strong);
+}
+
+/* Entrada con muescas laterales recortadas. */
+@utility entrada-muesca {
+  --notch: 11px;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear, 62%), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear, 62%), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+/* Botones "pill" grandes de las secciones de marketing. */
+@utility cta {
+  display: inline-flex;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding-inline: 1.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.16s var(--ease-out-strong), box-shadow 0.2s var(--ease-out-strong), scale 0.16s var(--ease-out-strong);
+  &:active { scale: 0.97; }
+}
+
+@utility scrollbar-oculta {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; }
+  .revelado, .anim-reveal, .anim-rise, .anim-fade, .anim-deal, .anim-slap, .anim-pop, .resaltador::before { animation: none !important; }
+  .anim-marquee-y, .anim-float, .anim-spin, .anim-kenburns, .anim-progress { animation-play-state: paused !important; }
+  .profundidad { transform: none; }
 }

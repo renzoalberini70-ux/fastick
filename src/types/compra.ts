@@ -10,6 +10,7 @@ export interface EventoPublicoDetalle {
     fecha: string
     lugar: string | null
     imagen_url: string | null
+    productora: string
   }
   tanda: { id: string; nombre: string; precio: number } | null
   /** Máximo que se puede comprar ahora: min(stock, créditos de la productora, tope por compra). */

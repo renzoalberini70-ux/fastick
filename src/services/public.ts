@@ -1,5 +1,19 @@
 import { supabase } from '@/lib/supabase'
+import type { EventoPublico } from '@/types'
 import type { EntradasDetalle, EventoPublicoDetalle, ResultadoOrden } from '@/types/compra'
+
+/** Cartelera: eventos publicados que todavía no pasaron (margen de 6 h para los que están en curso). */
+export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+  const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
+  const { data, error } = await supabase
+    .from('eventos_publicos')
+    .select('*')
+    .gte('fecha', desde)
+    .order('fecha', { ascending: true })
+    .limit(300)
+  if (error) throw error
+  return data
+}
 
 export async function obtenerEventoPublico(slug: string): Promise<EventoPublicoDetalle | null> {
   const { data, error } = await supabase.rpc('obtener_evento_publico', { p_slug: slug })
