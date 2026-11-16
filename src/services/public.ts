@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { conFlyerAccesible } from '@/lib/urlLocal'
 import type { EventoPublico } from '@/types'
 import type { EntradasDetalle, EventoPublicoDetalle, ResultadoOrden } from '@/types/compra'
 
@@ -12,13 +13,14 @@ export async function listarEventosPublicos(): Promise<EventoPublico[]> {
     .order('fecha', { ascending: true })
     .limit(300)
   if (error) throw error
-  return data
+  return data.map(conFlyerAccesible)
 }
 
 export async function obtenerEventoPublico(slug: string): Promise<EventoPublicoDetalle | null> {
   const { data, error } = await supabase.rpc('obtener_evento_publico', { p_slug: slug })
   if (error) throw error
-  return data as EventoPublicoDetalle | null
+  const detalle = data as EventoPublicoDetalle | null
+  return detalle ? { ...detalle, evento: conFlyerAccesible(detalle.evento) } : null
 }
 
 /** Reserva stock + créditos y devuelve la URL de pago (Edge Function crear-orden). */

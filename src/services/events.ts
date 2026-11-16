@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { conFlyerAccesible } from '@/lib/urlLocal'
 import type { TablesInsert, TablesUpdate } from '@/types/database'
 import type { Evento, Tanda } from '@/types'
 
@@ -11,7 +12,7 @@ export async function listarMisEventos(productoraId: string): Promise<EventoConT
     .eq('productora_id', productoraId)
     .order('fecha', { ascending: true })
   if (error) throw error
-  return data
+  return data.map(conFlyerAccesible)
 }
 
 export async function obtenerEvento(id: string): Promise<EventoConTandas> {
@@ -22,7 +23,7 @@ export async function obtenerEvento(id: string): Promise<EventoConTandas> {
     .order('orden', { referencedTable: 'price_tiers', ascending: true })
     .single()
   if (error) throw error
-  return data
+  return conFlyerAccesible(data)
 }
 
 export type NuevoEvento = Pick<

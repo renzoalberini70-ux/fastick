@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { conFlyerAccesible } from '@/lib/urlLocal'
 import type { EventoConTandas } from '@/services/events'
 import type { MotivoRechazo } from '@/types/compra'
 
@@ -40,7 +41,7 @@ export async function listarEventosVendedor(): Promise<EventoConTandas[]> {
     .select('*, price_tiers(*)')
     .order('fecha', { ascending: true })
   if (error) throw error
-  return data
+  return data.map(conFlyerAccesible)
 }
 
 export type ResultadoVentaManual =
