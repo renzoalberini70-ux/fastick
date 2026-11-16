@@ -1,0 +1,27 @@
+# deps / build
+node_modules
+dist
+dist-ssr
+*.local
+
+# env (solo se commitea .env.example)
+.env
+.env.*
+!.env.example
+
+# supabase local
+supabase/.branches
+supabase/.temp
+supabase/functions/.env
+
+# tests
+test-results
+playwright-report
+coverage
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.log

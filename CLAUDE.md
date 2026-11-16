@@ -1,0 +1,258 @@
+# FastTick — Contexto del proyecto para Claude Code
+
+Este archivo es la fuente de verdad del proyecto. Leelo siempre antes de tocar código. Si algo cambia (modelo de datos, reglas de negocio, stack o arquitectura), actualizá este archivo en el mismo commit.
+
+## 1. Qué es FastTick
+
+Ticketera de eventos con entradas QR. El objetivo #1 es que **comprar una entrada sea rapidísimo**: el comprador entra a un link de evento, elige cantidad, pone su email y listo. Sin registro, sin fricción.
+
+Tipos de usuarios:
+- **Productoras** (se registran): crean y administran sus eventos, cargan tandas de precio, configuran su método de cobro y compran créditos para poder vender entradas.
+- **Vendedores** (se registran por invitación): gente que una productora invita, evento por evento, para vender entradas por fuera de la app (efectivo, transferencia, etc.). Cargan la venta manualmente y solo ven sus propias ventas, nunca las del evento completo.
+- **Compradores finales** (NO se registran): entran al link público de un evento, compran entradas, reciben sus QR por email + un link para copiarlos.
+
+Hay un **Superadmin** que administra toda la plataforma (productoras, paquetes de crédito, precios y moderación).
+
+## 2. Roles
+
+| Rol | Se registra | Qué puede hacer |
+|---|---|---|
+| **Superadmin** | Sí (uno o pocos usuarios, creados mediante un proceso administrativo seguro) | Ver todas las productoras y eventos, configurar los paquetes de crédito y sus precios, ver ventas globales, suspender productoras |
+| **Productora** | Sí (email + contraseña mediante Supabase Auth) | Crear/editar eventos, configurar tandas de precio, activar manualmente una tanda, configurar método de cobro, comprar créditos, ver ventas y estadísticas de sus eventos, invitar/revocar vendedores por evento |
+| **Vendedor** | Sí, por invitación de una productora a un evento puntual — login exclusivo con Google OAuth (sin contraseña propia) | Ver los eventos a los que fue invitado, cargar ventas manuales (email + cantidad, sin pasarela de pago — cobra por fuera de la app) y ver únicamente sus propias ventas de esos eventos |
+| **Comprador** | No | Entra a `fasttick.com/e/[slug-evento]`, compra entradas de la tanda vigente y recibe QRs |
+
+### 2.1 Vendedor — detalle
+
+- La invitación se crea desde el detalle de un evento (`event_vendedores`, estado `PENDIENTE` → `ACEPTADA`/`REVOCADA`), no para toda la cuenta de la productora: el mismo email puede estar invitado a varios eventos por separado.
+- El vendedor inicia sesión **exclusivamente con Google OAuth mediante Supabase Auth**. La invitación debe validarse del lado confiable (Supabase Edge Function y/o función SQL RPC), nunca confiando únicamente en una comprobación del frontend.
+- Flujo esperado: la productora crea una invitación asociada a un evento y a un email; el vendedor se autentica con Google usando ese mismo email; el sistema valida que exista una invitación pendiente y vigente para ese email; luego vincula el `auth.users.id` con su perfil y acepta la invitación. Si hay varias invitaciones pendientes para el mismo email, se pueden aceptar todas según las reglas del producto.
+- Un email que ya pertenece a una productora o superadmin no debe obtener permisos de vendedor por iniciar sesión con Google. La validación debe impedir conflictos de roles y accesos indebidos.
+- Cada venta manual del vendedor crea una `orders` con `canal: MANUAL` y `vendedor_id`. Como no pasa por pasarela, **la orden se crea directamente como `PAGADO`** (ver sección 8) y en la misma transacción genera tickets, **descuenta crédito de la productora** (1 crédito = 1 QR, igual que una venta online) y luego se manda el email. Si la productora no tiene créditos suficientes o la tanda no tiene stock suficiente, la venta se rechaza (ver sección 5).
+- No hay integración de cobro para el vendedor: el dinero lo maneja él por fuera de la plataforma.
+
+## 3. Flujos principales
+
+### 3.1 Alta de productora
+
+Formulario simple: nombre de productora, email y contraseña. La cuenta se crea con Supabase Auth y se genera su perfil asociado en `public.profiles`, con rol `PRODUCTORA` y 0 créditos hasta que compre. La asignación del rol debe realizarse en una operación confiable (por ejemplo, trigger controlado o Edge Function), nunca permitiendo que el cliente elija elevar sus permisos.
+
+### 3.2 Creación de evento
+
+La productora carga: nombre, descripción, fecha, lugar, imagen/flyer y **tandas de precio** (ej.: Preventa, 1ra tanda, 2da tanda...), cada una con:
+- precio,
+- **límite de QRs de la tanda** (`cantidad_total`: cuántas entradas se pueden vender como máximo en esa tanda),
+- orden en que se activan,
+- fecha límite opcional (`fecha_limite`).
+
+Solo una tanda está "vigente" a la vez. El cambio de tanda es **automático** (por stock agotado o por fecha límite vencida) **o manual** (la productora activa otra tanda desde el panel). Ver reglas en sección 5. Se genera un `slug` único → link público del evento.
+
+### 3.3 Compra de entrada (comprador final, sin login)
+
+1. Entra a `/e/[slug]`.
+2. Ve información del evento y el precio de la tanda **vigente** (no elige tanda, es automático).
+3. Selector `- N +` de cantidad de entradas. El máximo del selector es el menor entre el stock disponible de la tanda y los créditos disponibles de la productora (el backend lo vuelve a validar igual).
+4. Completa email **dos veces** (para evitar errores de tipeo; es el único dato de contacto).
+5. Al confirmar, el backend crea la orden `PENDIENTE` con **reserva** de stock y créditos (`reservada_hasta`, ver sección 5). Si no hay stock o créditos suficientes, se rechaza antes de ir a pagar.
+6. Paga (según el método de cobro que configuró la productora para ese evento).
+7. Al confirmarse el pago (webhook): se generan N tickets con QR único cada uno, se envían por email y se muestra en pantalla un **link aleatorio** (token único) para acceder/copiar las entradas sin depender del email.
+
+El comprador no necesita una cuenta de Supabase Auth. La consulta de sus entradas se realiza mediante un token aleatorio, difícil de adivinar y validado por una operación segura del backend.
+
+Si el evento no tiene tanda vigente con stock, o la productora no tiene créditos, la página pública muestra el evento como **"Agotado / no disponible"** y no permite iniciar la compra.
+
+### 3.4 Compra de créditos (productora → plataforma)
+
+La productora entra a su panel, ve los paquetes de crédito disponibles (ver tabla en sección 5), elige uno, paga y se le acreditan los créditos. Sin créditos suficientes, no puede vender entradas (ver sección 5). El panel debe mostrar el saldo de forma visible y avisar cuando está bajo o en cero, con acceso directo a comprar más.
+
+### 3.5 Panel Superadmin
+
+CRUD de paquetes de crédito (cantidad y precio por crédito, 100% editable), listado de productoras con su saldo de créditos y ventas, activar/desactivar productoras y ver métricas globales. Todas las operaciones administrativas deben validarse en el backend y respetar RLS.
+
+### 3.6 Panel de configuración de cobro (productora)
+
+Cada productora define cómo cobra sus propias entradas (Mercado Pago Connect / Stripe Connect / manual). **Dejar para el final del desarrollo** — es la parte más compleja (OAuth con la pasarela, split de pagos, etc.). Mientras tanto se puede mockear o dejar un solo método global para poder avanzar con el resto.
+
+### 3.7 Vista previa del link del evento (WhatsApp, Instagram, etc.)
+
+Los links `/e/:slug` se comparten mucho por redes y mensajería. Como la app es una SPA de Vite, el `index.html` no trae las meta tags del evento y los crawlers de vista previa (que no ejecutan JavaScript) no verían ni el flyer ni el nombre.
+
+Solución: una **Edge Function del hosting** (`netlify/edge-functions/og-evento.ts`, ruta `/e/*`) que:
+1. Toma el `slug` de la URL.
+2. Consulta a Supabase con la clave `anon` la vista pública `eventos_publicos` (solo eventos `PUBLICADO`, solo campos públicos: nombre, descripción corta, fecha, lugar, `imagen_url`).
+3. Inyecta en el `<head>` del `index.html` las meta tags `og:title`, `og:description`, `og:image`, `og:url`, `og:type=website` y `twitter:card=summary_large_image`.
+4. Devuelve el HTML con la SPA intacta (el usuario ve la app normal; el crawler ve las meta tags).
+5. Si el evento no existe o falla la consulta, devuelve el `index.html` sin modificar con meta tags genéricas de FastTick. Nunca debe romper la carga de la página.
+6. Cachea la respuesta unos minutos (`Cache-Control`) para no pegarle a Supabase en cada visita.
+
+Los flyers se guardan en un bucket **público** de Supabase Storage (`event-flyers`) para que `og:image` sea una URL absoluta accesible por los crawlers. Recomendado: guardar los flyers redimensionados a ~1200×630 o similar, en JPG/WebP liviano.
+
+No se usa una Supabase Edge Function para esto porque Supabase no sirve `text/html` desde su dominio por defecto.
+
+## 4. Modelo de datos (diseñar e implementar mediante migraciones SQL de Supabase)
+
+El modelo relacional vive en PostgreSQL de Supabase. No usar Prisma ni `schema.prisma`. Las tablas de la aplicación se ubican en el esquema `public`; la identidad y las credenciales las administra Supabase Auth en `auth.users`.
+
+- **`profiles`** — perfil asociado a `auth.users`: `id` (UUID, PK y FK a `auth.users.id`), `email`, `nombre`, `rol` (`SUPERADMIN` | `PRODUCTORA` | `VENDEDOR`), `credit_balance` (entero, `CHECK >= 0`), `activo`, `created_at`. No guardar `passwordHash`: las contraseñas son responsabilidad exclusiva de Supabase Auth.
+- **`payment_configs`** — `id`, `user_id` (productora, FK a `profiles.id`), `proveedor` (`MERCADOPAGO` | `STRIPE` | `MANUAL`), credenciales/tokens protegidos y cifrados cuando corresponda, `activo`.
+- **`events`** — `id`, `productora_id`, `nombre`, `descripcion`, `fecha`, `lugar`, `imagen_url`, `slug` (único), `estado` (`BORRADOR` | `PUBLICADO` | `FINALIZADO`), `created_at`.
+- **`event_vendedores`** (invitación/membresía de vendedor a un evento) — `id`, `event_id`, `email`, `user_id` (nullable hasta aceptar, FK a `profiles.id`), `estado` (`PENDIENTE` | `ACEPTADA` | `REVOCADA`), `token` (único, link de invitación), `invited_at`, `accepted_at`. Único por `(event_id, email)`.
+- **`price_tiers`** (tanda) — `id`, `event_id`, `nombre`, `precio`, `cantidad_total` (límite de QRs de la tanda, `CHECK > 0`), `cantidad_vendida` (`CHECK cantidad_vendida <= cantidad_total`), `orden`, `estado` (`PENDIENTE` | `VIGENTE` | `AGOTADA` | `CERRADA`), `fecha_limite` (`timestamptz`, nullable), `activada_at` (nullable), `activacion` (`AUTOMATICA` | `MANUAL`, nullable — cómo pasó a vigente). Índice único parcial para garantizar **una sola tanda `VIGENTE` por evento**: `UNIQUE (event_id) WHERE estado = 'VIGENTE'`.
+- **`orders`** (compra) — `id`, `event_id`, `price_tier_id`, `email`, `cantidad_entradas`, `monto_total`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO` | `EXPIRADO` | `REEMBOLSO_PENDIENTE`), `reservada_hasta` (`timestamptz`, nullable — solo para órdenes online `PENDIENTE`), `access_token` (único, aleatorio), `canal` (`ONLINE` | `MANUAL`), `vendedor_id` (nullable, quién la cargó si fue venta manual), `pago_externo_id` (nullable, único — id del pago en la pasarela, para idempotencia del webhook), `created_at`, `paid_at`.
+- **`tickets`** — `id`, `order_id`, `codigo_qr` (UUID único), `estado` (`VALIDO` | `USADO`), `used_at`.
+- **`credit_packages`** — `id`, `nombre`, `cantidad_creditos`, `precio_por_credito`, `activo` (editable por Superadmin; precios iniciales en sección 5).
+- **`credit_transactions`** — `id`, `productora_id`, `credit_package_id`, `cantidad_creditos`, `monto_pagado`, `estado_pago`, `pago_externo_id` (nullable, único), `created_at`.
+
+Vistas:
+- **`eventos_publicos`** — vista de solo lectura para `anon` con los eventos `PUBLICADO` y únicamente sus campos públicos. La usan la página `/e/:slug` y la Edge Function de vista previa (sección 3.7).
+
+Los nombres físicos de tablas y columnas se mantienen en `snake_case`. Definir claves foráneas, índices, restricciones `UNIQUE` y checks para proteger la integridad. Las operaciones que modifican varias tablas relacionadas deben ser transaccionales mediante funciones SQL RPC o Edge Functions que las invoquen.
+
+## 5. Reglas de negocio
+
+### Moneda
+
+- **Todo en ARS, moneda fija.** Precios de entradas, montos de órdenes y precios de paquetes de crédito están en pesos argentinos. No hay campo `moneda` en ninguna tabla ni conversión de monedas.
+- Los montos se guardan como `numeric(12,2)` (nunca `float`). En la UI se formatean con `Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })`.
+- Si en el futuro se necesitara otra moneda, se agrega como cambio de esquema explícito (y se actualiza este archivo).
+
+### Créditos
+
+- **1 crédito = 1 QR.** Se descuenta del saldo de la productora cuando una orden pasa a `PAGADO` (online por webhook, o manual al crearse).
+- **Sin créditos no se vende.** Si la productora no tiene créditos disponibles suficientes para la cantidad pedida, se bloquea la venta (online y manual) y no se generan QRs. Para seguir vendiendo tiene que comprar más créditos.
+- **Créditos disponibles** = `credit_balance` − créditos reservados por órdenes online `PENDIENTE` con `reservada_hasta > now()` de cualquiera de sus eventos.
+- `credit_balance` nunca puede quedar negativo (`CHECK >= 0`).
+
+Paquetes iniciales en ARS (100% editables desde el panel Superadmin, no hardcodear):
+
+| Créditos | Precio por crédito |
+|---|---|
+| 300 | $200 |
+| 500 | $175 |
+| 1000 | $150 |
+| 10000 | $100 |
+
+### Reservas (`reservada_hasta`)
+
+- Al iniciar una compra online, la RPC `crear_orden` (transaccional, con bloqueo de fila sobre la tanda y el perfil de la productora — `SELECT ... FOR UPDATE`) valida stock y créditos disponibles y crea la orden `PENDIENTE` con `reservada_hasta = now() + 15 minutos` (valor configurable).
+- **Stock disponible de una tanda** = `cantidad_total` − `cantidad_vendida` − entradas de órdenes `PENDIENTE` con `reservada_hasta > now()` de esa tanda.
+- Mientras la reserva esté activa, esas entradas y créditos no se le pueden vender a nadie más.
+- Un job de `pg_cron` (cada minuto) marca como `EXPIRADO` las órdenes `PENDIENTE` vencidas. Igualmente, todos los cálculos de disponibilidad filtran por `reservada_hasta > now()`, así que no dependen de que el job haya corrido.
+- **Pago que llega tarde** (webhook de una orden ya `EXPIRADO`): se intenta confirmar igual si todavía hay stock y créditos; si no hay, la orden pasa a `REEMBOLSO_PENDIENTE` y se notifica a la productora/superadmin para devolver el dinero. Nunca se generan QRs sin stock o sin créditos.
+- Las ventas `MANUAL` no usan reserva: validan y confirman en la misma transacción.
+
+### Tandas
+
+- Una sola tanda vigente por evento a la vez (garantizado por índice único parcial).
+- Cada tanda tiene un **límite de QRs** (`cantidad_total`). No se pueden vender más entradas que ese límite en esa tanda, contando reservas activas.
+- Una compra no puede repartirse entre dos tandas: si la tanda vigente no tiene stock para la cantidad pedida, se informa el máximo disponible.
+- **Cambio automático** a la siguiente tanda (la próxima `PENDIENTE` por `orden`) cuando:
+  - se vende la última entrada de la vigente → pasa a `AGOTADA` (se hace dentro de la misma transacción que confirma la orden);
+  - vence su `fecha_limite` → pasa a `CERRADA` (lo hace un job de `pg_cron` cada minuto, y además `crear_orden` verifica la fecha en el momento para no vender una tanda vencida).
+- **Cambio manual:** la productora puede activar cualquier tanda `PENDIENTE` de su evento desde el panel (RPC `activar_tanda`). La vigente anterior pasa a `CERRADA`. Queda registrado con `activacion = 'MANUAL'`.
+- Si no queda ninguna tanda `PENDIENTE` para activar, el evento queda sin tanda vigente y se muestra como agotado.
+- El comprador nunca elige tanda: siempre compra al precio de la vigente.
+
+### Entradas / QR
+
+- 1 ticket = 1 QR único, no reusable (estado `VALIDO` → `USADO` al escanearse).
+- El comprador puede pedir varias entradas en una sola compra (todas van al mismo email + mismo link de acceso).
+
+## 6. Stack tecnológico
+
+- **React + Vite + TypeScript** — frontend de la aplicación y routing del lado del cliente.
+- **Supabase** — plataforma backend: PostgreSQL (base de datos), Supabase Auth (autenticación), Row Level Security o RLS (autorización a nivel de fila), Storage (archivos), Edge Functions (lógica confiable del backend) y `pg_cron` (jobs programados: expiración de reservas y cierre de tandas por fecha).
+- **Supabase JS (`@supabase/supabase-js`)** — conexión del frontend con Supabase. En el cliente solo usar la URL del proyecto y la clave `anon`/publishable; nunca exponer `service_role` ni secretos.
+- **Supabase Auth** — email/contraseña para Productoras y Superadmin; Google OAuth exclusivamente para Vendedores, sujeto a validación de invitación y rol del lado confiable. El Comprador final nunca necesita autenticarse.
+- **Tailwind CSS + shadcn/ui** — estilos y componentes de interfaz.
+- **`qrcode`** (npm) — generación de códigos QR dentro de una Edge Function o entorno confiable cuando corresponda; no confiar en datos generados por el cliente para validar entradas.
+- **Resend** — envío de emails transaccionales (entradas e invitaciones), invocado desde Edge Functions.
+- **Mercado Pago** — checkout para compra de créditos (productora → FastTick). Los webhooks deben recibirse y validarse en una Edge Function. Para cobro de entradas (comprador → productora), ver sección 3.6; queda para el final.
+- **Supabase Storage** — bucket público `event-flyers` para flyers (necesario para las vistas previas, sección 3.7); cualquier otro archivo privado va en buckets privados con políticas.
+- **Netlify** — hosting del frontend + **Netlify Edge Functions** para las meta tags de `/e/:slug` (sección 3.7). Configurar el fallback de SPA (`/* /index.html 200`).
+- **pnpm** — package manager.
+- **Vitest** (unit) + **Playwright** (e2e, especialmente el flujo de compra, reservas, autenticación y permisos).
+
+## 7. Estructura de carpetas propuesta
+
+Estructura orientativa para una SPA React + Vite. No crear carpetas ni convenciones propias de Next.js App Router, API Routes o Server Actions.
+
+```text
+fasttick/
+├── public/
+├── src/
+│   ├── app/                         # configuración general, providers y router
+│   ├── assets/
+│   ├── components/
+│   │   ├── ui/
+│   │   └── ...
+│   ├── pages/                       # páginas/vistas según las rutas
+│   │   ├── public/
+│   │   │   └── EventPage.tsx        # ruta pública /e/:slug
+│   │   ├── auth/
+│   │   ├── dashboard/               # panel productora
+│   │   └── admin/                   # panel superadmin
+│   ├── hooks/
+│   ├── lib/
+│   │   └── supabase.ts              # cliente Supabase
+│   ├── services/                    # llamadas a Supabase y funciones de dominio
+│   ├── types/
+│   └── main.tsx
+├── supabase/
+│   ├── config.toml
+│   ├── migrations/                  # migraciones SQL versionadas (tablas, RLS, RPCs, pg_cron)
+│   ├── functions/
+│   │   ├── aceptar-invitacion/
+│   │   ├── crear-orden/             # reserva stock + créditos, inicia checkout
+│   │   ├── confirmar-orden-pagada/
+│   │   ├── crear-venta-manual/
+│   │   ├── mercado-pago-webhook/
+│   │   └── ...
+│   └── seed.sql                     # datos iniciales no sensibles, si corresponde
+├── netlify/
+│   └── edge-functions/
+│       └── og-evento.ts             # meta tags Open Graph para /e/:slug
+├── netlify.toml
+├── .env.example
+├── index.html
+├── package.json
+├── vite.config.ts
+├── CLAUDE.md
+└── README.md
+```
+
+La estructura exacta puede evolucionar, pero debe respetar la separación entre frontend, migraciones SQL y funciones backend de Supabase. Las rutas `/e/:slug` son rutas del frontend; la Edge Function de Netlify solo agrega meta tags, no renderiza la página.
+
+## 8. Convenciones de desarrollo
+
+- TypeScript estricto, sin `any` salvo justificación.
+- Toda la lógica de negocio sensible (descuento de créditos, reservas, cambio de tandas, generación/confirmación de tickets, validación de invitaciones, cambios de roles y confirmación de pagos) debe ejecutarse en Supabase Edge Functions y/o funciones SQL RPC con permisos controlados. Nunca confiar en el cliente para estas operaciones.
+- Configurar RLS en **todas** las tablas expuestas a través de la API de Supabase. Aplicar mínimo privilegio: productoras solo acceden a sus propios eventos, tandas, órdenes y datos; vendedores solo a los eventos a los que fueron invitados y a sus propias ventas; compradores solo acceden a sus entradas mediante un token seguro y una operación limitada; `anon` solo lee la vista `eventos_publicos`; Superadmin mediante operaciones administrativas verificadas.
+- No confiar en que ocultar botones o proteger rutas en React sea autorización suficiente. La autorización real debe estar en RLS y/o en Edge Functions/RPC.
+- La clave `service_role` y cualquier secreto de proveedor solo pueden existir en entornos confiables (Edge Functions/secretos del proyecto), nunca en el bundle de Vite ni en variables `VITE_*`.
+- Los webhooks de pago son la única fuente de verdad para marcar una orden **online** (`canal = ONLINE`) como `PAGADO`; nunca confiar en el redirect del frontend. Verificar firma/autenticidad del webhook y procesar eventos de forma idempotente (usando `pago_externo_id` único).
+- **Excepción — ventas manuales:** las órdenes `MANUAL` se crean directamente como `PAGADO` por la RPC `crear-venta-manual`, validando que el usuario autenticado sea vendedor con invitación `ACEPTADA` para ese evento, que la tanda vigente tenga stock y que la productora tenga créditos suficientes.
+- Crear y versionar cambios de esquema mediante migraciones SQL de Supabase en `supabase/migrations/`, con nombres descriptivos (por ejemplo, `create_events_and_price_tiers.sql`). **No usar Prisma ni migraciones de Prisma.**
+- Commits en español, formato `tipo: descripción corta` (ej.: `feat: compra de entradas con tandas`).
+- Variables públicas del frontend en `.env.example` con prefijo `VITE_` (por ejemplo, `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` o la clave publishable correspondiente). Nunca incluir secretos en el frontend ni commitearlos.
+- Mantener las operaciones críticas atómicas. Si confirmar una orden implica actualizar stock, descontar créditos, cambiar de tanda y crear tickets, hacerlo en una única transacción SQL/RPC con bloqueo de filas (`SELECT ... FOR UPDATE`) que garantice consistencia e idempotencia. El envío de email va **después** de confirmar la transacción.
+
+## 9. Prioridades (orden sugerido de desarrollo)
+
+1. Modelo de datos en PostgreSQL mediante migraciones SQL + configuración de RLS + autenticación de productora/superadmin.
+2. CRUD de eventos y tandas (panel productora), incluyendo activación manual de tanda.
+3. Flujo público de compra de entrada con reservas (sin pago real todavía, mock) + jobs de `pg_cron` (expiración de reservas y cierre de tandas por fecha).
+4. Generación de QR + envío de email + página de "mis entradas" vía token.
+5. Sistema de créditos: paquetes, compra, descuento al vender, bloqueo sin créditos.
+6. Panel Superadmin (gestión de paquetes de crédito y productoras).
+7. Vista previa del link del evento (Netlify Edge Function + meta tags OG).
+8. Integración real de pago para compra de créditos (Mercado Pago).
+9. **Al final:** configuración de método de cobro por productora (Mercado Pago Connect / Stripe Connect) para que cada una cobre sus propias entradas.
+10. Escaneo de QR en la puerta del evento (app/página simple de validación) — no pedido explícitamente pero probablemente lo vas a necesitar, avisame si lo sumamos al alcance.
+
+## 10. Supuestos y preguntas abiertas (confirmar con el dueño del proyecto)
+
+- ¿La comisión de FastTick es solo la venta de créditos, o además se queda con un % de cada venta?
+- ¿Las entradas se pueden transferir/revender entre compradores?
+- ¿Hace falta control de acceso en la puerta (escaneo de QR) como parte del MVP o es una fase 2?
+- Duración de la reserva: se asumen 15 minutos (configurable).
