@@ -155,14 +155,14 @@ isOneToOne: false
                   ]
                 },"payment_configs": {
                   Row: {
-                    "activo": boolean,"created_at": string,"credenciales_secret_id": string | null,"id": string,"proveedor": Database["public"]['Enums']["proveedor_pago"],"user_id": string
+                    "activo": boolean,"created_at": string,"credenciales_secret_id": string | null,"expira_at": string | null,"id": string,"mp_user_id": string | null,"proveedor": Database["public"]['Enums']["proveedor_pago"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"created_at"?: string,"credenciales_secret_id"?: string | null,"id"?: string,"proveedor": Database["public"]['Enums']["proveedor_pago"],"user_id": string
+                    "activo"?: boolean,"created_at"?: string,"credenciales_secret_id"?: string | null,"expira_at"?: string | null,"id"?: string,"mp_user_id"?: string | null,"proveedor": Database["public"]['Enums']["proveedor_pago"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "activo"?: boolean,"created_at"?: string,"credenciales_secret_id"?: string | null,"id"?: string,"proveedor"?: Database["public"]['Enums']["proveedor_pago"],"user_id"?: string
+                    "activo"?: boolean,"created_at"?: string,"credenciales_secret_id"?: string | null,"expira_at"?: string | null,"id"?: string,"mp_user_id"?: string | null,"proveedor"?: Database["public"]['Enums']["proveedor_pago"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -281,11 +281,20 @@ isOneToOne: false
 "crear_venta_manual":
 { Args: { "p_cantidad": number,"p_email": string,"p_event_id": string }; Returns: Json
                            },
+"desconectar_cobro":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "generar_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"guardar_credenciales_mp":
+{ Args: { "p_access_token": string,"p_expira_at": string,"p_mp_user_id": string,"p_productora_id": string,"p_refresh_token": string }; Returns: undefined
+                           },
 "iniciar_compra_creditos":
 { Args: { "p_package_id": string }; Returns: Json
+                           },
+"obtener_credenciales_cobro":
+{ Args: { "p_productora_id": string }; Returns: Json
                            },
 "obtener_entradas":
 { Args: { "p_token": string }; Returns: Json

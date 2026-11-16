@@ -74,7 +74,14 @@ CRUD de paquetes de crédito (cantidad y precio por crédito, 100% editable), li
 
 Cada productora define cómo cobra sus propias entradas (Mercado Pago Connect / Stripe Connect / manual). **Dejar para el final del desarrollo** — es la parte más compleja (OAuth con la pasarela, split de pagos, etc.). Mientras tanto se puede mockear o dejar un solo método global para poder avanzar con el resto.
 
-**Estado actual (mock):** con el secreto `PAGOS_MOCK=true`, la Edge Function `crear-orden` devuelve un checkout interno (`/checkout/:token`) y la Edge Function `mock-pagar` simula el webhook llamando a la misma lógica de confirmación (`confirmarPago` en `supabase/functions/_shared/entradas.ts` → RPC `confirmar_orden_pagada`). **`PAGOS_MOCK` nunca debe estar en `true` en producción.**
+**Implementado: Mercado Pago OAuth (marketplace).** Stripe Connect y "manual" quedan pendientes.
+- La productora conecta su cuenta desde `/panel/cobro` → Edge Function `mp-conectar` (URL de autorización con `state` firmado por HMAC, válido 15 min) → MP redirige a `mp-oauth-callback`, que canjea el `code` y guarda `access_token` + `refresh_token` **cifrados en Supabase Vault** vía RPC `guardar_credenciales_mp` (solo `service_role`). `payment_configs` guarda solo `credenciales_secret_id`, `mp_user_id` y `expira_at`; un solo método activo por productora.
+- `crear-orden` verifica que la productora tenga cuenta conectada **antes** de reservar, crea la preferencia con el token de la productora (el dinero va directo a ella), `external_reference = orden:<id>`, vencimiento = `reservada_hasta` y `notification_url` con `?productora=<id>`. Si falla la preferencia, la orden pasa a `EXPIRADO` en el acto.
+- `mercado-pago-webhook` consulta el pago con el token de esa productora y verifica que la orden sea de un evento suyo y que el monto alcance, antes de llamar a `confirmar_orden_pagada`.
+- El token se renueva con el `refresh_token` cuando faltan menos de 7 días para que venza.
+- Comisión de FastTick por venta: `marketplace_fee` según el secreto `MP_COMISION_PORCENTAJE` (default 0, ver §10).
+
+**Desarrollo (mock):** con el secreto `PAGOS_MOCK=true`, la Edge Function `crear-orden` devuelve un checkout interno (`/checkout/:token`) y la Edge Function `mock-pagar` simula el webhook llamando a la misma lógica de confirmación (`confirmarPago` en `supabase/functions/_shared/entradas.ts` → RPC `confirmar_orden_pagada`). **`PAGOS_MOCK` nunca debe estar en `true` en producción.**
 
 ### 3.7 Vista previa del link del evento (WhatsApp, Instagram, etc.)
 

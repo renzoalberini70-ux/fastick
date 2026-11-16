@@ -47,6 +47,7 @@ export const router = createBrowserRouter([
               { path: 'eventos/:id', lazy: async () => ({ Component: (await import('@/pages/dashboard/EventDetailPage')).EventDetailPage }) },
               { path: 'eventos/:id/editar', lazy: async () => ({ Component: (await import('@/pages/dashboard/EventFormPage')).EventFormPage }) },
               { path: 'creditos', lazy: async () => ({ Component: (await import('@/pages/dashboard/CreditsPage')).CreditsPage }) },
+              { path: 'cobro', lazy: async () => ({ Component: (await import('@/pages/dashboard/CobroPage')).CobroPage }) },
               {
                 path: 'creditos/checkout/:id',
                 lazy: async () => ({ Component: (await import('@/pages/dashboard/CreditsCheckoutMockPage')).CreditsCheckoutMockPage }),

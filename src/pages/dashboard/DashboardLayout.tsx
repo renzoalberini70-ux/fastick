@@ -31,6 +31,9 @@ export function DashboardLayout() {
             <NavLink to="/panel/creditos" className={linkClass}>
               Créditos
             </NavLink>
+            <NavLink to="/panel/cobro" className={linkClass}>
+              Cobros
+            </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <Link

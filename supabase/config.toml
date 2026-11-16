@@ -468,3 +468,10 @@ verify_jwt = false
 # El webhook valida la firma x-signature de Mercado Pago (no hay JWT).
 [functions.mercado-pago-webhook]
 verify_jwt = false
+
+[functions.mp-conectar]
+verify_jwt = false
+
+# Redirect GET desde Mercado Pago (valida el state firmado).
+[functions.mp-oauth-callback]
+verify_jwt = false
