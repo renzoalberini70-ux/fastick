@@ -85,7 +85,7 @@ export function HomePage() {
       <section className="px-4 pb-16">
         <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center sm:px-12">
           <h2 className="text-4xl font-extrabold sm:text-5xl">
-            Tu próximo evento, <span className="text-acento-claro">agotado</span>.
+            Tu próximo evento, <span className="resaltado">agotado</span>.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Creá tu cuenta gratis y publicá tu primer evento hoy.</p>
           <ButtonLink to="/registro" size="lg" className="mt-8 h-12 px-6 text-base">

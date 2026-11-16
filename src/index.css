@@ -135,10 +135,11 @@
   letter-spacing: 0;
 }
 
-/* Palabra destacada en títulos: texto magenta claro con un subrayado fino (legible sobre fondo oscuro). */
+/* Palabra destacada en títulos: texto violeta claro con subrayado en el violeta de la marca. */
 @utility resaltado {
-  color: var(--acento-claro);
+  color: var(--uv);
   text-decoration: underline;
+  text-decoration-color: var(--primary);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.12em;
 }
