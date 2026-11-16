@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react'
 import { LogoMark } from '@/components/Logo'
 import { QrImagen } from '@/components/QrImagen'
 import { useParallax } from '@/hooks/useParallax'
+import { kickerFecha } from '@/lib/fechas'
+import { formatARS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { EventoPublico } from '@/types'
 import { FlyerPlaceholder } from './EventoCard'
@@ -145,7 +147,7 @@ function Escenario({ eventos }: { eventos: EventoPublico[] }) {
       {/* Entrada repartida sobre la mesa */}
       <div className="anim-deal profundidad absolute top-[44cqw] left-[55cqw] w-[38cqw] [--r:7deg] [--z:2]" style={v({ '--d': '0.55s' })}>
         <div className="anim-float" style={v({ '--dur': '9s', '--d': '1.5s', '--amp': '-7px' })}>
-          <EntradaMuestra nombre={destacado?.nombre ?? 'Noche de Verano'} />
+          <EntradaMuestra nombre={destacado?.nombre ?? 'Noche de Verano'} detalle={destacado?.fecha ? kickerFecha(destacado.fecha) : 'SÁB · 23:30'} />
         </div>
       </div>
 
@@ -199,13 +201,13 @@ function Celular({ evento }: { evento?: EventoPublico }) {
             )}
           </div>
           <div className="px-[7cqw] pt-[4.5cqw] text-white">
-            <p className="text-[3.2cqw] font-semibold tracking-[0.14em] text-white/55 uppercase">Sáb · 23:30</p>
+            <p className="text-[3.2cqw] font-semibold tracking-[0.14em] text-white/55 uppercase">{evento?.fecha ? kickerFecha(evento.fecha) : 'SÁB · 23:30'}</p>
             <p className="mt-[1cqw] line-clamp-2 font-heading text-[7cqw] leading-[1.05] font-bold">{evento?.nombre ?? 'Noche de Verano'}</p>
           </div>
           <div className="absolute inset-x-[5cqw] bottom-[6cqw] flex items-center justify-between rounded-[5cqw] bg-white/8 p-[3cqw] pl-[5cqw] backdrop-blur">
             <div className="text-white">
               <p className="text-[2.6cqw] tracking-[0.14em] text-white/55 uppercase">Desde</p>
-              <p className="font-heading text-[5.2cqw] leading-none font-bold">$ 12.000</p>
+              <p className="font-heading text-[5.2cqw] leading-none font-bold">{evento?.precio_vigente != null ? formatARS(evento.precio_vigente).replace(/,00$/, '') : '$ 12.000'}</p>
             </div>
             <span className="rounded-full bg-white px-[4cqw] py-[2.4cqw] text-[3.4cqw] font-bold text-black">Comprar</span>
           </div>
@@ -215,7 +217,7 @@ function Celular({ evento }: { evento?: EventoPublico }) {
   )
 }
 
-function EntradaMuestra({ nombre }: { nombre: string }) {
+function EntradaMuestra({ nombre, detalle }: { nombre: string; detalle: string }) {
   return (
     <div className="[container-type:inline-size] drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]">
     <div className="entrada-muesca rounded-[3.4cqw] bg-[#f6f5f2] p-[5cqw] text-[#111] [--tear:73%]">
@@ -230,7 +232,7 @@ function EntradaMuestra({ nombre }: { nombre: string }) {
         </span>
       </div>
       <p className="mt-[5cqw] line-clamp-2 font-heading text-[11cqw] leading-[0.95] font-bold tracking-[-0.02em]">{nombre}</p>
-      <p className="mt-[2cqw] text-[4.6cqw] text-black/55">Sáb · 23:30 · Preventa</p>
+      <p className="mt-[2cqw] text-[4.6cqw] text-black/55">{detalle}</p>
       <div className="mt-[4cqw] rounded-[3cqw] bg-white p-[2.4cqw]">
         <QrImagen valor="FASTTICK-DEMO-ENTRADA-0001" alt="" fluido />
       </div>
