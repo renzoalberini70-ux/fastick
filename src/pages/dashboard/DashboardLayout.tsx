@@ -3,6 +3,7 @@ import { AlertTriangle, Coins } from 'lucide-react'
 import { useAuth } from '@/app/auth-context'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ButtonLink } from '@/components/ButtonLink'
+import { CuentaLink } from '@/components/CuentaLink'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { formatNumero } from '@/lib/format'
@@ -46,7 +47,7 @@ export function DashboardLayout() {
               <Coins className="size-4" />
               {formatNumero(saldo)} créditos
             </Link>
-            <span className="hidden text-sm text-muted-foreground sm:inline">{profile?.nombre ?? profile?.email}</span>
+            <CuentaLink to="/panel/cuenta" />
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               Salir
             </Button>

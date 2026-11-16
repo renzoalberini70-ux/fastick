@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from 'react-router'
+import { CuentaLink } from '@/components/CuentaLink'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/app/auth-context'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export function AdminLayout() {
-  const { profile, signOut } = useAuth()
+  const { signOut } = useAuth()
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn('text-sm font-medium transition-colors hover:text-foreground', isActive ? 'text-foreground' : 'text-muted-foreground')
 
@@ -26,7 +27,7 @@ export function AdminLayout() {
             </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:inline">{profile?.email}</span>
+            <CuentaLink to="/admin/cuenta" />
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               Salir
             </Button>

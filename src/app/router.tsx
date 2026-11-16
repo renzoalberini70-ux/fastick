@@ -47,6 +47,7 @@ export const router = createBrowserRouter([
               { path: 'eventos/:id', lazy: async () => ({ Component: (await import('@/pages/dashboard/EventDetailPage')).EventDetailPage }) },
               { path: 'eventos/:id/editar', lazy: async () => ({ Component: (await import('@/pages/dashboard/EventFormPage')).EventFormPage }) },
               { path: 'creditos', lazy: async () => ({ Component: (await import('@/pages/dashboard/CreditsPage')).CreditsPage }) },
+              { path: 'cuenta', lazy: async () => ({ Component: (await import('@/pages/CuentaPage')).CuentaPage }) },
               { path: 'cobro', lazy: async () => ({ Component: (await import('@/pages/dashboard/CobroPage')).CobroPage }) },
               {
                 path: 'creditos/checkout/:id',
@@ -70,6 +71,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, lazy: async () => ({ Component: (await import('@/pages/admin/AdminResumenPage')).AdminResumenPage }) },
               { path: 'productoras', lazy: async () => ({ Component: (await import('@/pages/admin/AdminProductorasPage')).AdminProductorasPage }) },
+              { path: 'cuenta', lazy: async () => ({ Component: (await import('@/pages/CuentaPage')).CuentaPage }) },
               { path: 'paquetes', lazy: async () => ({ Component: (await import('@/pages/admin/AdminPaquetesPage')).AdminPaquetesPage }) },
             ],
           },
@@ -99,6 +101,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, lazy: async () => ({ Component: (await import('@/pages/vendedor/VendedorEventosPage')).VendedorEventosPage }) },
               { path: 'eventos/:id', lazy: async () => ({ Component: (await import('@/pages/vendedor/VendedorEventoPage')).VendedorEventoPage }) },
+              { path: 'cuenta', lazy: async () => ({ Component: (await import('@/pages/CuentaPage')).CuentaPage }) },
             ],
           },
         ],
