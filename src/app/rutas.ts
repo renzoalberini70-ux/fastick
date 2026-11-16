@@ -11,3 +11,15 @@ export function rutaInicial(rol: Rol): string {
       return '/panel/eventos'
   }
 }
+
+/** Página "Mi cuenta" del panel que corresponde al rol. */
+export function rutaCuenta(rol: Rol): string {
+  switch (rol) {
+    case 'SUPERADMIN':
+      return '/admin/cuenta'
+    case 'VENDEDOR':
+      return '/vendedor/cuenta'
+    case 'PRODUCTORA':
+      return '/panel/cuenta'
+  }
+}

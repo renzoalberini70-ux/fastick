@@ -28,7 +28,7 @@ test('mi cuenta: la productora cambia su nombre público y su contraseña', asyn
   await page.getByLabel('Nombre de la productora').fill('Producciones Nuevas')
   await page.getByRole('button', { name: 'Guardar', exact: true }).click()
   await expect(page.getByText('Nombre actualizado')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Mi cuenta' })).toContainText('Producciones Nuevas')
+  await expect(page.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('title', /Producciones Nuevas/)
 
   await page.getByLabel('Nueva contraseña').fill('Otra-clave-456')
   await page.getByLabel('Repetila').fill('Otra-clave-456')
@@ -38,6 +38,13 @@ test('mi cuenta: la productora cambia su nombre público y su contraseña', asyn
   // El nombre nuevo se ve en el evento público
   await page.goto(`/e/${slug}`)
   await expect(page.getByText('Producciones Nuevas', { exact: false }).first()).toBeVisible()
+
+  // En la página pública, logueado: accesos a Mi panel y Mi cuenta
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Mi panel' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ir a mi panel' })).toBeVisible()
+  await page.getByRole('link', { name: 'Mi cuenta', exact: true }).click()
+  await expect(page).toHaveURL(/\/panel\/cuenta$/)
 
   // Login con la contraseña nueva
   await page.evaluate(() => localStorage.clear())

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { LogIn, Sparkles, UserRound } from 'lucide-react'
+import { LayoutDashboard, LogIn, Sparkles, UserRound } from 'lucide-react'
+import { useAuth } from '@/app/auth-context'
+import { rutaCuenta } from '@/app/rutas'
 import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 
 /** Encabezado público: transparente arriba de todo, "vidrio" esmerilado al scrollear. */
 export function PublicHeader({ centrado = false }: { centrado?: boolean }) {
+  const { session, profile } = useAuth()
   const [scrolleado, setScrolleado] = useState(false)
 
   useEffect(() => {
@@ -33,18 +36,37 @@ export function PublicHeader({ centrado = false }: { centrado?: boolean }) {
               <Sparkles className="size-3.5" /> Organizá tu evento
             </a>
             <span className="mx-1 hidden h-5 w-px bg-border md:block" />
-            <Link
-              to="/login"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:bg-foreground/5"
-            >
-              <LogIn className="size-4" /> <span className="hidden sm:inline">Iniciar sesión</span>
-            </Link>
-            <Link
-              to="/registro"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background transition-[opacity,scale] duration-150 hover:opacity-90 active:scale-[0.97]"
-            >
-              <UserRound className="size-4" /> Crear cuenta
-            </Link>
+            {session && profile ? (
+              <>
+                <Link
+                  to={rutaCuenta(profile.rol)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+                >
+                  <UserRound className="size-4" /> Mi cuenta
+                </Link>
+                <Link
+                  to="/inicio"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background transition-[opacity,scale] duration-150 hover:opacity-90 active:scale-[0.97]"
+                >
+                  <LayoutDashboard className="size-4" /> Mi panel
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+                >
+                  <LogIn className="size-4" /> <span className="hidden sm:inline">Iniciar sesión</span>
+                </Link>
+                <Link
+                  to="/registro"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background transition-[opacity,scale] duration-150 hover:opacity-90 active:scale-[0.97]"
+                >
+                  <UserRound className="size-4" /> Crear cuenta
+                </Link>
+              </>
+            )}
           </nav>
         )}
       </div>

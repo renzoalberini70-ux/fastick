@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
+import { useAuth } from '@/app/auth-context'
 import { LogoMark } from '@/components/Logo'
 import { QrImagen } from '@/components/QrImagen'
 import { useParallax } from '@/hooks/useParallax'
@@ -47,6 +48,7 @@ function useActivo<T extends HTMLElement>() {
 }
 
 export function SeccionOrganizadores({ eventos }: { eventos: EventoPublico[] }) {
+  const { session } = useAuth()
   const { ref, activo } = useActivo<HTMLElement>()
   const escenario = useRef<HTMLDivElement>(null)
   useParallax(escenario)
@@ -86,14 +88,16 @@ export function SeccionOrganizadores({ eventos }: { eventos: EventoPublico[] }) 
           </p>
           <div className={cn('mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row', anim('anim-rise'))} style={v({ '--d': '0.4s' })}>
             <Link
-              to="/registro"
+              to={session ? '/inicio' : '/registro'}
               className="cta bg-primary text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] hover:shadow-[0_14px_50px_-8px_var(--primary)]"
             >
-              Crear mi cuenta <ArrowRight className="size-4" />
+              {session ? 'Ir a mi panel' : 'Crear mi cuenta'} <ArrowRight className="size-4" />
             </Link>
-            <Link to="/login" className="cta border border-white/15 bg-white/5 hover:border-white/25 hover:bg-white/10">
-              Ya tengo cuenta
-            </Link>
+            {!session && (
+              <Link to="/login" className="cta border border-white/15 bg-white/5 hover:border-white/25 hover:bg-white/10">
+                Ya tengo cuenta
+              </Link>
+            )}
           </div>
           <p className={cn('mt-6 text-sm text-white/55 sm:text-[15px]', anim('anim-rise'))} style={v({ '--d': '0.48s' })}>
             <strong className="font-semibold text-white">1 crédito = 1 entrada.</strong> Sin abonos ni costos fijos.
