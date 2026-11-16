@@ -3,6 +3,7 @@ import { AlertTriangle, Coins } from 'lucide-react'
 import { useAuth } from '@/app/auth-context'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ButtonLink } from '@/components/ButtonLink'
+import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { formatNumero } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -18,12 +19,10 @@ export function DashboardLayout() {
     cn('text-sm font-medium transition-colors hover:text-foreground', isActive ? 'text-foreground' : 'text-muted-foreground')
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-background">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/panel/eventos" className="text-lg font-bold tracking-tight">
-            FastTick
-          </Link>
+          <Logo to="/panel/eventos" />
           <nav className="flex gap-4">
             <NavLink to="/panel/eventos" className={linkClass}>
               Eventos

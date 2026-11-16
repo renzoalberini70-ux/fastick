@@ -44,7 +44,7 @@ export function EntradasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-muted/30">
+    <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-xl space-y-5 px-4 py-8">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold">{data.evento.nombre}</h1>

@@ -237,6 +237,7 @@ La estructura exacta puede evolucionar, pero debe respetar la separación entre 
 ## 8. Convenciones de desarrollo
 
 - TypeScript estricto, sin `any` salvo justificación.
+- **Estilo visual:** tokens en `src/index.css`. Fondo blanco cálido `#f9f8f6`, texto `#141210`, bordes `#e0ddd6`, primario negro, radio base 1rem. Acentos de marca usados con moderación: `uv` (violeta `#a442ff`) y `fluo` (lima `#d4ff3a`). Tipografías libres: Inter (texto), Outfit (títulos, `font-heading`) y Mansalva (detalles, `font-marker`). Logo en `src/components/Logo.tsx`. Formato de hora 24 h.
 - Toda la lógica de negocio sensible (descuento de créditos, reservas, cambio de tandas, generación/confirmación de tickets, validación de invitaciones, cambios de roles y confirmación de pagos) debe ejecutarse en Supabase Edge Functions y/o funciones SQL RPC con permisos controlados. Nunca confiar en el cliente para estas operaciones.
 - Configurar RLS en **todas** las tablas expuestas a través de la API de Supabase. Aplicar mínimo privilegio: productoras solo acceden a sus propios eventos, tandas, órdenes y datos; vendedores solo a los eventos a los que fueron invitados y a sus propias ventas; compradores solo acceden a sus entradas mediante un token seguro y una operación limitada; `anon` solo lee la vista `eventos_publicos`; Superadmin mediante operaciones administrativas verificadas.
 - No confiar en que ocultar botones o proteger rutas en React sea autorización suficiente. La autorización real debe estar en RLS y/o en Edge Functions/RPC.

@@ -2,11 +2,13 @@ const ars = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' 
 const fechaHora = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'full',
   timeStyle: 'short',
+  hourCycle: 'h23',
   timeZone: 'America/Argentina/Buenos_Aires',
 })
 const fechaCorta = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'short',
   timeStyle: 'short',
+  hourCycle: 'h23',
   timeZone: 'America/Argentina/Buenos_Aires',
 })
 

@@ -36,29 +36,35 @@ export function EventPage() {
   const agotado = !tanda || disponible <= 0
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto max-w-xl pb-12 sm:pt-8">
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto max-w-xl pb-12 sm:px-4 sm:pt-8">
         {evento.imagen_url && (
-          <img src={evento.imagen_url} alt={`Flyer de ${evento.nombre}`} className="w-full object-cover sm:rounded-xl" />
+          <img
+            src={evento.imagen_url}
+            alt={`Flyer de ${evento.nombre}`}
+            className="w-full object-cover sm:rounded-3xl sm:border sm:shadow-[0_24px_60px_-28px_rgba(60,40,10,0.35)]"
+          />
         )}
 
-        <div className="space-y-4 px-4 pt-5">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">{evento.nombre}</h1>
-            <p className="flex items-center gap-2 text-muted-foreground">
-              <Calendar className="size-4 shrink-0" /> <span className="first-letter:uppercase">{formatFecha(evento.fecha)}</span>
-            </p>
-            {evento.lugar && (
-              <p className="flex items-center gap-2 text-muted-foreground">
-                <MapPin className="size-4 shrink-0" /> {evento.lugar}
-              </p>
-            )}
+        <div className="space-y-6 px-4 pt-6 sm:px-0">
+          <div className="space-y-3">
+            <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-5xl">{evento.nombre}</h1>
+            <div className="flex flex-wrap gap-2 text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5">
+                <Calendar className="size-4 shrink-0 text-uv" /> <span className="first-letter:uppercase">{formatFecha(evento.fecha)}</span>
+              </span>
+              {evento.lugar && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5">
+                  <MapPin className="size-4 shrink-0 text-uv" /> {evento.lugar}
+                </span>
+              )}
+            </div>
           </div>
 
           {agotado ? (
-            <Card>
-              <CardContent className="py-6 text-center">
-                <p className="text-xl font-semibold">Agotado</p>
+            <Card className="py-0">
+              <CardContent className="py-8 text-center">
+                <p className="font-heading text-3xl font-extrabold">Agotado</p>
                 <p className="mt-1 text-sm text-muted-foreground">No hay entradas disponibles en este momento.</p>
               </CardContent>
             </Card>
@@ -66,10 +72,17 @@ export function EventPage() {
             <FormularioCompra slug={slug} tandaNombre={tanda.nombre} precio={tanda.precio} disponible={disponible} />
           )}
 
-          {evento.descripcion && <p className="whitespace-pre-line text-sm leading-relaxed">{evento.descripcion}</p>}
+          {evento.descripcion && (
+            <div className="space-y-2">
+              <h2 className="text-lg font-bold">Sobre el evento</h2>
+              <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{evento.descripcion}</p>
+            </div>
+          )}
         </div>
 
-        <p className="mt-10 text-center text-xs text-muted-foreground">Entradas por FastTick</p>
+        <p className="mt-12 text-center text-xs text-muted-foreground">
+          Entradas por <span className="font-heading font-extrabold text-foreground">FastTick</span>
+        </p>
       </div>
     </main>
   )
@@ -122,32 +135,45 @@ function FormularioCompra({
   }
 
   return (
-    <Card>
-      <CardContent>
+    <Card className="gap-0 overflow-hidden py-0 shadow-[0_24px_60px_-28px_rgba(60,40,10,0.35)]">
+      {/* Cabecera tipo entrada: tanda + precio */}
+      <div className="flex items-end justify-between gap-4 bg-primary px-5 py-5 text-primary-foreground">
+        <div>
+          <p className="text-xs font-semibold tracking-widest text-fluo uppercase">{tandaNombre}</p>
+          <p className="mt-1 font-heading text-3xl leading-none font-extrabold">{formatARS(precio)}</p>
+        </div>
+        {max <= 10 && (
+          <span className="rounded-full bg-fluo px-2.5 py-1 text-xs font-bold text-fluo-foreground">¡Quedan pocas! Máximo {max}.</span>
+        )}
+      </div>
+      <div className="relative" aria-hidden="true">
+        <span className="absolute top-0 -left-3 size-6 -translate-y-1/2 rounded-full bg-background" />
+        <span className="absolute top-0 -right-3 size-6 -translate-y-1/2 rounded-full bg-background" />
+      </div>
+      <CardContent className="py-5">
         <form onSubmit={onSubmit} className="space-y-5">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-sm text-muted-foreground">{tandaNombre}</p>
-              <p className="text-2xl font-bold">{formatARS(precio)}</p>
-            </div>
-            <div className="flex items-center gap-3" role="group" aria-label="Cantidad de entradas">
+          <div className="flex items-center justify-between gap-4">
+            <p className="font-semibold">Cantidad</p>
+            <div className="flex items-center gap-1 rounded-full border bg-background p-1" role="group" aria-label="Cantidad de entradas">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon-lg"
+                className="rounded-full"
                 aria-label="Menos entradas"
                 disabled={cant <= 1}
                 onClick={() => setCantidad(Math.max(1, cant - 1))}
               >
                 <Minus />
               </Button>
-              <span className="w-8 text-center text-xl font-semibold tabular-nums" aria-live="polite" data-testid="cantidad">
+              <span className="w-10 text-center font-heading text-2xl font-extrabold tabular-nums" aria-live="polite" data-testid="cantidad">
                 {cant}
               </span>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon-lg"
+                className="rounded-full"
                 aria-label="Más entradas"
                 disabled={cant >= max}
                 onClick={() => setCantidad(Math.min(max, cant + 1))}
@@ -156,7 +182,6 @@ function FormularioCompra({
               </Button>
             </div>
           </div>
-          {max <= 10 && <p className="-mt-2 text-right text-xs text-amber-700">¡Quedan pocas! Máximo {max}.</p>}
 
           <div className="space-y-2">
             <Label htmlFor="email">Tu email</Label>

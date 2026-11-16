@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
+import { Logo } from '@/components/Logo'
 import { useAuth } from '@/app/auth-context'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -9,12 +10,10 @@ export function AdminLayout() {
     cn('text-sm font-medium transition-colors hover:text-foreground', isActive ? 'text-foreground' : 'text-muted-foreground')
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-background">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/admin" className="text-lg font-bold tracking-tight">
-            FastTick <span className="text-sm font-normal text-muted-foreground">· Superadmin</span>
-          </Link>
+          <Logo to="/admin" sufijo="Superadmin" />
           <nav className="flex gap-4">
             <NavLink to="/admin" end className={linkClass}>
               Resumen
