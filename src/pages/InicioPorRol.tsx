@@ -8,6 +8,10 @@ export function InicioPorRol() {
   const { session, profile, loading } = useAuth()
   if (loading) return <PantallaCarga />
   if (!session) return <Navigate to="/login" replace />
-  if (!profile) return <Navigate to="/sin-acceso" replace />
+  if (!profile) {
+    // Login con Google sin perfil todavía → validar invitación de vendedor.
+    const viaGoogle = session.user.app_metadata.providers?.includes('google')
+    return <Navigate to={viaGoogle ? '/vendedor/aceptar' : '/sin-acceso'} replace />
+  }
   return <Navigate to={rutaInicial(profile.rol)} replace />
 }

@@ -13,6 +13,11 @@ import { CheckoutMockPage } from '@/pages/public/CheckoutMockPage'
 import { EntradasPage } from '@/pages/public/EntradasPage'
 import { EventPage } from '@/pages/public/EventPage'
 import { SinAccesoPage } from '@/pages/SinAccesoPage'
+import { AceptarInvitacionPage } from '@/pages/vendedor/AceptarInvitacionPage'
+import { VendedorEventoPage } from '@/pages/vendedor/VendedorEventoPage'
+import { VendedorEventosPage } from '@/pages/vendedor/VendedorEventosPage'
+import { VendedorLayout } from '@/pages/vendedor/VendedorLayout'
+import { VendedorLoginPage } from '@/pages/vendedor/VendedorLoginPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -40,6 +45,23 @@ export const router = createBrowserRouter([
       { path: 'eventos/nuevo', element: <EventFormPage /> },
       { path: 'eventos/:id', element: <EventDetailPage /> },
       { path: 'eventos/:id/editar', element: <EventFormPage /> },
+    ],
+  },
+
+  // Vendedores (login exclusivo con Google)
+  { path: '/vendedor/login', element: <VendedorLoginPage /> },
+  { path: '/vendedor/invitacion/:token', element: <VendedorLoginPage /> },
+  { path: '/vendedor/aceptar', element: <AceptarInvitacionPage /> },
+  {
+    path: '/vendedor',
+    element: (
+      <RequireRole roles={['VENDEDOR']}>
+        <VendedorLayout />
+      </RequireRole>
+    ),
+    children: [
+      { index: true, element: <VendedorEventosPage /> },
+      { path: 'eventos/:id', element: <VendedorEventoPage /> },
     ],
   },
 

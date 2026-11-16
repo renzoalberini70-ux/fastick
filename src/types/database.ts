@@ -247,7 +247,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "activar_tanda":
+            "aceptar_invitaciones":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"activar_tanda":
 { Args: { "p_tier_id": string }; Returns: undefined
                            },
 "confirmar_orden_pagada":
@@ -267,6 +270,9 @@ isOneToOne: false
                            },
 "obtener_evento_publico":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"obtener_invitacion":
+{ Args: { "p_token": string }; Returns: Json
                            }
           }
           Enums: {

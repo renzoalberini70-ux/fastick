@@ -30,6 +30,7 @@ Hay un **Superadmin** que administra toda la plataforma (productoras, paquetes d
 - Un email que ya pertenece a una productora o superadmin no debe obtener permisos de vendedor por iniciar sesión con Google. La validación debe impedir conflictos de roles y accesos indebidos.
 - Cada venta manual del vendedor crea una `orders` con `canal: MANUAL` y `vendedor_id`. Como no pasa por pasarela, **la orden se crea directamente como `PAGADO`** (ver sección 8) y en la misma transacción genera tickets, **descuenta crédito de la productora** (1 crédito = 1 QR, igual que una venta online) y luego se manda el email. Si la productora no tiene créditos suficientes o la tanda no tiene stock suficiente, la venta se rechaza (ver sección 5).
 - No hay integración de cobro para el vendedor: el dinero lo maneja él por fuera de la plataforma.
+- **Implementación:** la validación y aceptación es la RPC `public.aceptar_invitaciones()` (exige proveedor `google` y email verificado en `auth.users`, rechaza emails de productora/superadmin, crea el perfil `VENDEDOR` y acepta todas las invitaciones `PENDIENTE` del email en una transacción). La venta manual es la Edge Function `crear-venta-manual` → RPC `crear_venta_manual` (corre como el usuario) y después envía el email. El email de invitación lo manda la Edge Function `enviar-invitacion`. Para habilitar Google en local ver el bloque `[auth.external.google]` de `supabase/config.toml`.
 
 ## 3. Flujos principales
 
