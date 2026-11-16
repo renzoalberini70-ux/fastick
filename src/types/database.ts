@@ -253,6 +253,22 @@ isOneToOne: false
 "activar_tanda":
 { Args: { "p_tier_id": string }; Returns: undefined
                            },
+"admin_listar_productoras":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "activo": boolean,"created_at": string,"credit_balance": number,"creditos_comprados": number,"email": string,"entradas_vendidas": number,"eventos": number,"id": string,"nombre": string,"pagado_creditos": number,"recaudado_online": number
+            }[]
+                           },
+"admin_metricas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_reembolsos_pendientes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"email": string,"evento": string,"id": string,"monto_total": number,"pago_externo_id": string,"productora": string
+            }[]
+                           },
+"admin_set_productora_activa":
+{ Args: { "p_activo": boolean,"p_productora_id": string }; Returns: undefined
+                           },
 "confirmar_compra_creditos":
 { Args: { "p_monto_pagado": number,"p_pago_externo_id": string,"p_transaction_id": string }; Returns: Json
                            },

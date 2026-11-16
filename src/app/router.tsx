@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireRole } from '@/components/RequireRole'
+import { AdminLayout } from '@/pages/admin/AdminLayout'
+import { AdminPaquetesPage } from '@/pages/admin/AdminPaquetesPage'
+import { AdminProductorasPage } from '@/pages/admin/AdminProductorasPage'
+import { AdminResumenPage } from '@/pages/admin/AdminResumenPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { CreditsCheckoutMockPage } from '@/pages/dashboard/CreditsCheckoutMockPage'
@@ -49,6 +53,20 @@ export const router = createBrowserRouter([
       { path: 'eventos/:id/editar', element: <EventFormPage /> },
       { path: 'creditos', element: <CreditsPage /> },
       { path: 'creditos/checkout/:id', element: <CreditsCheckoutMockPage /> },
+    ],
+  },
+
+  {
+    path: '/admin',
+    element: (
+      <RequireRole roles={['SUPERADMIN']}>
+        <AdminLayout />
+      </RequireRole>
+    ),
+    children: [
+      { index: true, element: <AdminResumenPage /> },
+      { path: 'productoras', element: <AdminProductorasPage /> },
+      { path: 'paquetes', element: <AdminPaquetesPage /> },
     ],
   },
 
