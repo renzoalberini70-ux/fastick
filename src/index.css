@@ -8,9 +8,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Sistema visual de FastTick: "Noche"
- * - Tema oscuro único: fondo carbón violáceo, superficies un tono más claras, texto hueso.
- * - Primario = lima flúor (botones de acción). "uv" (violeta claro) para íconos y detalles.
+ * Sistema visual de FastTick: "Electric Night"
+ * - Tema oscuro único: fondo casi negro azulado, superficies un tono más claras, texto blanco frío.
+ * - Primario = violeta eléctrico #7c3aed (botones, foco, isotipo) con texto blanco.
+ * - "acento" = magenta #c026d3 para rellenos (badges); "acento-claro" para texto magenta sobre oscuro.
+ * - "uv" = violeta claro para íconos y texto violeta (el #7c3aed no alcanza contraste como texto chico).
  * - Tipografías: Inter (texto), Bricolage Grotesque (títulos), Mansalva (detalles manuscritos).
  * - <html> lleva la clase "dark" para que las variantes dark: de shadcn/ui apliquen.
  */
@@ -21,8 +23,9 @@
 
     --color-uv: var(--uv);
     --color-uv-foreground: var(--uv-foreground);
-    --color-fluo: var(--fluo);
-    --color-fluo-foreground: var(--fluo-foreground);
+    --color-acento: var(--acento);
+    --color-acento-foreground: var(--acento-foreground);
+    --color-acento-claro: var(--acento-claro);
 
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -67,44 +70,45 @@
 :root {
     color-scheme: dark;
 
-    --background: #111014;
-    --foreground: #f4f2ee;
-    --card: #1c1a21;
-    --card-foreground: #f4f2ee;
-    --popover: #1c1a21;
-    --popover-foreground: #f4f2ee;
-    --primary: #d4ff3a;
-    --primary-foreground: #111014;
-    --secondary: #2c2933;
-    --secondary-foreground: #f4f2ee;
-    --muted: #24212a;
-    --muted-foreground: #a19da8;
-    --accent: #2c2933;
-    --accent-foreground: #f4f2ee;
-    --destructive: #ff6b6b;
-    --border: #2c2933;
-    --input: #34303c;
-    --ring: #d4ff3a;
+    --background: #09090f;
+    --foreground: #f8fafc;
+    --card: #171725;
+    --card-foreground: #f8fafc;
+    --popover: #171725;
+    --popover-foreground: #f8fafc;
+    --primary: #7c3aed;
+    --primary-foreground: #f8fafc;
+    --secondary: #232336;
+    --secondary-foreground: #f8fafc;
+    --muted: #1e1e2f;
+    --muted-foreground: #9d9db8;
+    --accent: #232336;
+    --accent-foreground: #f8fafc;
+    --destructive: #ff6b81;
+    --border: #262639;
+    --input: #30304a;
+    --ring: #8b5cf6;
 
-    --uv: #c69bff;
-    --uv-foreground: #111014;
-    --fluo: #d4ff3a;
-    --fluo-foreground: #111014;
+    --uv: #a78bfa;
+    --uv-foreground: #09090f;
+    --acento: #c026d3;
+    --acento-foreground: #f8fafc;
+    --acento-claro: #e879f9;
 
-    --chart-1: #c69bff;
-    --chart-2: #d4ff3a;
-    --chart-3: #a19da8;
-    --chart-4: #f4f2ee;
-    --chart-5: #34303c;
+    --chart-1: #7c3aed;
+    --chart-2: #c026d3;
+    --chart-3: #a78bfa;
+    --chart-4: #f8fafc;
+    --chart-5: #30304a;
     --radius: 1rem;
-    --sidebar: #111014;
-    --sidebar-foreground: #f4f2ee;
-    --sidebar-primary: #d4ff3a;
-    --sidebar-primary-foreground: #111014;
-    --sidebar-accent: #2c2933;
-    --sidebar-accent-foreground: #f4f2ee;
-    --sidebar-border: #2c2933;
-    --sidebar-ring: #d4ff3a;
+    --sidebar: #09090f;
+    --sidebar-foreground: #f8fafc;
+    --sidebar-primary: #7c3aed;
+    --sidebar-primary-foreground: #f8fafc;
+    --sidebar-accent: #232336;
+    --sidebar-accent-foreground: #f8fafc;
+    --sidebar-border: #262639;
+    --sidebar-ring: #8b5cf6;
 }
 
 @layer base {
@@ -121,7 +125,7 @@
     @apply font-heading tracking-tight;
   }
   ::selection {
-    @apply bg-fluo text-fluo-foreground;
+    @apply bg-primary text-primary-foreground;
   }
 }
 
@@ -131,9 +135,9 @@
   letter-spacing: 0;
 }
 
-/* Palabra destacada en títulos: texto flúor con un subrayado fino (legible sobre fondo oscuro). */
+/* Palabra destacada en títulos: texto magenta claro con un subrayado fino (legible sobre fondo oscuro). */
 @utility resaltado {
-  color: var(--fluo);
+  color: var(--acento-claro);
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.12em;

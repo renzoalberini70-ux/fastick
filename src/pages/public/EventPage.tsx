@@ -139,11 +139,11 @@ function FormularioCompra({
       {/* Cabecera tipo entrada: tanda + precio */}
       <div className="flex items-end justify-between gap-4 px-5 pt-5 pb-4">
         <div>
-          <p className="text-xs font-bold tracking-widest text-fluo uppercase">{tandaNombre}</p>
+          <p className="text-xs font-bold tracking-widest text-acento-claro uppercase">{tandaNombre}</p>
           <p className="mt-1.5 font-heading text-4xl leading-none font-extrabold">{formatARS(precio)}</p>
         </div>
         {max <= 10 && (
-          <span className="rounded-full bg-fluo px-2.5 py-1 text-xs font-bold text-fluo-foreground">¡Quedan pocas! Máximo {max}.</span>
+          <span className="rounded-full bg-acento px-2.5 py-1 text-xs font-bold text-acento-foreground">¡Quedan pocas! Máximo {max}.</span>
         )}
       </div>
       <div className="relative" aria-hidden="true">

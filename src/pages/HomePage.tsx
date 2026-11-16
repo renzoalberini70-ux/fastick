@@ -85,10 +85,10 @@ export function HomePage() {
       <section className="px-4 pb-16">
         <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center sm:px-12">
           <h2 className="text-4xl font-extrabold sm:text-5xl">
-            Tu próximo evento, <span className="text-fluo">agotado</span>.
+            Tu próximo evento, <span className="text-acento-claro">agotado</span>.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Creá tu cuenta gratis y publicá tu primer evento hoy.</p>
-          <ButtonLink to="/registro" size="lg" className="mt-8 h-12 bg-fluo px-6 text-base text-fluo-foreground hover:bg-fluo/90">
+          <ButtonLink to="/registro" size="lg" className="mt-8 h-12 px-6 text-base">
             Registrá tu productora <ArrowRight />
           </ButtonLink>
         </div>
@@ -109,7 +109,7 @@ function EntradaMuestra() {
       <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-uv/15 blur-2xl" />
       <div className="rotate-2 rounded-3xl border bg-card shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]">
         <div className="rounded-t-3xl p-6">
-          <p className="text-xs font-semibold tracking-widest text-fluo uppercase">Sábado · 23:30</p>
+          <p className="text-xs font-semibold tracking-widest text-acento-claro uppercase">Sábado · 23:30</p>
           <p className="mt-2 font-heading text-3xl leading-none font-extrabold">Noche de Verano</p>
           <p className="mt-2 text-sm text-muted-foreground">Club del Río · Preventa</p>
         </div>
@@ -123,7 +123,7 @@ function EntradaMuestra() {
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Entrada 1 de 2</p>
             <p className="font-heading text-2xl font-extrabold">$ 12.000</p>
-            <span className="inline-block rounded-full bg-fluo px-2.5 py-0.5 text-xs font-bold text-fluo-foreground">Válida</span>
+            <span className="inline-block rounded-full bg-acento px-2.5 py-0.5 text-xs font-bold text-acento-foreground">Válida</span>
           </div>
         </div>
       </div>
