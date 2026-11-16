@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireRole } from '@/components/RequireRole'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
+import { CreditsCheckoutMockPage } from '@/pages/dashboard/CreditsCheckoutMockPage'
+import { CreditsPage } from '@/pages/dashboard/CreditsPage'
 import { DashboardLayout } from '@/pages/dashboard/DashboardLayout'
 import { EventDetailPage } from '@/pages/dashboard/EventDetailPage'
 import { EventFormPage } from '@/pages/dashboard/EventFormPage'
@@ -45,6 +47,8 @@ export const router = createBrowserRouter([
       { path: 'eventos/nuevo', element: <EventFormPage /> },
       { path: 'eventos/:id', element: <EventDetailPage /> },
       { path: 'eventos/:id/editar', element: <EventFormPage /> },
+      { path: 'creditos', element: <CreditsPage /> },
+      { path: 'creditos/checkout/:id', element: <CreditsCheckoutMockPage /> },
     ],
   },
 

@@ -10,6 +10,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: 'list',
+  // La primera carga tras reiniciar Vite optimiza dependencias y puede tardar.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',

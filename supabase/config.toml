@@ -458,3 +458,13 @@ verify_jwt = false
 
 [functions.enviar-invitacion]
 verify_jwt = false
+
+[functions.crear-compra-creditos]
+verify_jwt = false
+
+[functions.mock-pagar-creditos]
+verify_jwt = false
+
+# El webhook valida la firma x-signature de Mercado Pago (no hay JWT).
+[functions.mercado-pago-webhook]
+verify_jwt = false

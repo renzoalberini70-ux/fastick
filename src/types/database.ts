@@ -253,6 +253,9 @@ isOneToOne: false
 "activar_tanda":
 { Args: { "p_tier_id": string }; Returns: undefined
                            },
+"confirmar_compra_creditos":
+{ Args: { "p_monto_pagado": number,"p_pago_externo_id": string,"p_transaction_id": string }; Returns: Json
+                           },
 "confirmar_orden_pagada":
 { Args: { "p_order_id": string,"p_pago_externo_id": string }; Returns: Json
                            },
@@ -265,6 +268,9 @@ isOneToOne: false
 "generar_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"iniciar_compra_creditos":
+{ Args: { "p_package_id": string }; Returns: Json
+                           },
 "obtener_entradas":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -273,6 +279,9 @@ isOneToOne: false
                            },
 "obtener_invitacion":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"rechazar_compra_creditos":
+{ Args: { "p_transaction_id": string }; Returns: undefined
                            }
           }
           Enums: {
