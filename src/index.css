@@ -2,20 +2,21 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource/mansalva";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Sistema visual de FastTick
- * - Fondo blanco cálido, texto casi negro, bordes beige.
- * - Acentos: "uv" (violeta ultravioleta) y "fluo" (lima flúor), usados con moderación.
- * - Tipografías: Inter (texto), Outfit (títulos), Mansalva (detalles manuscritos).
+ * Sistema visual de FastTick: "Noche"
+ * - Tema oscuro único: fondo carbón violáceo, superficies un tono más claras, texto hueso.
+ * - Primario = lima flúor (botones de acción). "uv" (violeta claro) para íconos y detalles.
+ * - Tipografías: Inter (texto), Bricolage Grotesque (títulos), Mansalva (detalles manuscritos).
+ * - <html> lleva la clase "dark" para que las variantes dark: de shadcn/ui apliquen.
  */
 @theme inline {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'Outfit Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+    --font-heading: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;
     --font-marker: 'Mansalva', cursive;
 
     --color-uv: var(--uv);
@@ -64,72 +65,45 @@
 }
 
 :root {
-    --background: #f9f8f6;
-    --foreground: #141210;
-    --card: #ffffff;
-    --card-foreground: #141210;
-    --popover: #ffffff;
-    --popover-foreground: #141210;
-    --primary: #141210;
-    --primary-foreground: #f9f8f6;
-    --secondary: #eeece7;
-    --secondary-foreground: #141210;
-    --muted: #eeece7;
-    --muted-foreground: #66615c;
-    --accent: #eeece7;
-    --accent-foreground: #141210;
-    --destructive: #e40014;
-    --border: #e0ddd6;
-    --input: #dcd8d0;
-    --ring: #141210;
+    color-scheme: dark;
 
-    --uv: #a442ff;
-    --uv-foreground: #ffffff;
-    --fluo: #d4ff3a;
-    --fluo-foreground: #141210;
-
-    --chart-1: #a442ff;
-    --chart-2: #141210;
-    --chart-3: #66615c;
-    --chart-4: #d4ff3a;
-    --chart-5: #e0ddd6;
-    --radius: 1rem;
-    --sidebar: #f9f8f6;
-    --sidebar-foreground: #141210;
-    --sidebar-primary: #141210;
-    --sidebar-primary-foreground: #f9f8f6;
-    --sidebar-accent: #eeece7;
-    --sidebar-accent-foreground: #141210;
-    --sidebar-border: #e0ddd6;
-    --sidebar-ring: #141210;
-}
-
-.dark {
-    --background: #0a0a0a;
-    --foreground: #fafafa;
-    --card: #121212;
-    --card-foreground: #fafafa;
-    --popover: #121212;
-    --popover-foreground: #fafafa;
-    --primary: #fafafa;
-    --primary-foreground: #141210;
-    --secondary: #262626;
-    --secondary-foreground: #fafafa;
-    --muted: #262626;
-    --muted-foreground: #a3a3a3;
-    --accent: #262626;
-    --accent-foreground: #fafafa;
-    --destructive: #ff6568;
-    --border: #262626;
-    --input: #333333;
+    --background: #111014;
+    --foreground: #f4f2ee;
+    --card: #1c1a21;
+    --card-foreground: #f4f2ee;
+    --popover: #1c1a21;
+    --popover-foreground: #f4f2ee;
+    --primary: #d4ff3a;
+    --primary-foreground: #111014;
+    --secondary: #2c2933;
+    --secondary-foreground: #f4f2ee;
+    --muted: #24212a;
+    --muted-foreground: #a19da8;
+    --accent: #2c2933;
+    --accent-foreground: #f4f2ee;
+    --destructive: #ff6b6b;
+    --border: #2c2933;
+    --input: #34303c;
     --ring: #d4ff3a;
-    --sidebar: #121212;
-    --sidebar-foreground: #fafafa;
+
+    --uv: #c69bff;
+    --uv-foreground: #111014;
+    --fluo: #d4ff3a;
+    --fluo-foreground: #111014;
+
+    --chart-1: #c69bff;
+    --chart-2: #d4ff3a;
+    --chart-3: #a19da8;
+    --chart-4: #f4f2ee;
+    --chart-5: #34303c;
+    --radius: 1rem;
+    --sidebar: #111014;
+    --sidebar-foreground: #f4f2ee;
     --sidebar-primary: #d4ff3a;
-    --sidebar-primary-foreground: #141210;
-    --sidebar-accent: #262626;
-    --sidebar-accent-foreground: #fafafa;
-    --sidebar-border: #262626;
+    --sidebar-primary-foreground: #111014;
+    --sidebar-accent: #2c2933;
+    --sidebar-accent-foreground: #f4f2ee;
+    --sidebar-border: #2c2933;
     --sidebar-ring: #d4ff3a;
 }
 
@@ -157,10 +131,12 @@
   letter-spacing: 0;
 }
 
-/* Subrayado tipo resaltador flúor para destacar palabras en títulos. */
+/* Palabra destacada en títulos: texto flúor con un subrayado fino (legible sobre fondo oscuro). */
 @utility resaltado {
-  background-image: linear-gradient(transparent 58%, var(--fluo) 58%, var(--fluo) 92%, transparent 92%);
-  padding-inline: 0.1em;
+  color: var(--fluo);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
 }
 
 /* Borde punteado que separa el "talón" de una entrada. */

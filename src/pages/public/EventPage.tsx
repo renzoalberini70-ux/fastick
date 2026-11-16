@@ -42,7 +42,7 @@ export function EventPage() {
           <img
             src={evento.imagen_url}
             alt={`Flyer de ${evento.nombre}`}
-            className="w-full object-cover sm:rounded-3xl sm:border sm:shadow-[0_24px_60px_-28px_rgba(60,40,10,0.35)]"
+            className="w-full object-cover sm:rounded-3xl sm:border sm:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]"
           />
         )}
 
@@ -135,12 +135,12 @@ function FormularioCompra({
   }
 
   return (
-    <Card className="gap-0 overflow-hidden py-0 shadow-[0_24px_60px_-28px_rgba(60,40,10,0.35)]">
+    <Card className="gap-0 overflow-hidden py-0 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]">
       {/* Cabecera tipo entrada: tanda + precio */}
-      <div className="flex items-end justify-between gap-4 bg-primary px-5 py-5 text-primary-foreground">
+      <div className="flex items-end justify-between gap-4 px-5 pt-5 pb-4">
         <div>
-          <p className="text-xs font-semibold tracking-widest text-fluo uppercase">{tandaNombre}</p>
-          <p className="mt-1 font-heading text-3xl leading-none font-extrabold">{formatARS(precio)}</p>
+          <p className="text-xs font-bold tracking-widest text-fluo uppercase">{tandaNombre}</p>
+          <p className="mt-1.5 font-heading text-4xl leading-none font-extrabold">{formatARS(precio)}</p>
         </div>
         {max <= 10 && (
           <span className="rounded-full bg-fluo px-2.5 py-1 text-xs font-bold text-fluo-foreground">¡Quedan pocas! Máximo {max}.</span>
@@ -149,6 +149,7 @@ function FormularioCompra({
       <div className="relative" aria-hidden="true">
         <span className="absolute top-0 -left-3 size-6 -translate-y-1/2 rounded-full bg-background" />
         <span className="absolute top-0 -right-3 size-6 -translate-y-1/2 rounded-full bg-background" />
+        <div className="talon mx-5" />
       </div>
       <CardContent className="py-5">
         <form onSubmit={onSubmit} className="space-y-5">

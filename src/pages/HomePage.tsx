@@ -83,11 +83,11 @@ export function HomePage() {
 
       {/* CTA final */}
       <section className="px-4 pb-16">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center sm:px-12">
           <h2 className="text-4xl font-extrabold sm:text-5xl">
             Tu próximo evento, <span className="text-fluo">agotado</span>.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-primary-foreground/70">Creá tu cuenta gratis y publicá tu primer evento hoy.</p>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Creá tu cuenta gratis y publicá tu primer evento hoy.</p>
           <ButtonLink to="/registro" size="lg" className="mt-8 h-12 bg-fluo px-6 text-base text-fluo-foreground hover:bg-fluo/90">
             Registrá tu productora <ArrowRight />
           </ButtonLink>
@@ -107,11 +107,11 @@ function EntradaMuestra() {
   return (
     <div className="relative mx-auto w-full max-w-sm" aria-hidden="true">
       <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-uv/15 blur-2xl" />
-      <div className="rotate-2 rounded-3xl border bg-card shadow-[0_24px_60px_-28px_rgba(60,40,10,0.35)]">
-        <div className="rounded-t-3xl bg-primary p-6 text-primary-foreground">
+      <div className="rotate-2 rounded-3xl border bg-card shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]">
+        <div className="rounded-t-3xl p-6">
           <p className="text-xs font-semibold tracking-widest text-fluo uppercase">Sábado · 23:30</p>
           <p className="mt-2 font-heading text-3xl leading-none font-extrabold">Noche de Verano</p>
-          <p className="mt-2 text-sm text-primary-foreground/70">Club del Río · Preventa</p>
+          <p className="mt-2 text-sm text-muted-foreground">Club del Río · Preventa</p>
         </div>
         <div className="relative">
           <span className="absolute top-0 -left-3 size-6 -translate-y-1/2 rounded-full bg-background" />
