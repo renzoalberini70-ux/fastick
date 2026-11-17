@@ -77,4 +77,4 @@ pnpm db:types                     # regenera src/types/database.ts
    - `Site URL` y Redirect URLs con el dominio público.
    - Habilitar el proveedor Google, con credenciales de Google Cloud.
    - Confirmación de email activada.
-5. **Cloudflare Pages:** conectar el repo de GitHub (Workers & Pages → Create → Pages → Connect to Git). Build: `pnpm build`, salida: `dist`. Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (las usan el build y la función de vista previa). Probar local con `pnpm cf:dev`.
+5. **Cloudflare Pages:** conectar el repo de GitHub (Workers & Pages → Create → Pages → Connect to Git). Build: `pnpm build`, salida: `dist`. Las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` van en `.env.production` (build) y en `[vars]` de `wrangler.toml` (función de vista previa); con `wrangler.toml` el panel de Cloudflare solo acepta secretos. Probar local con `pnpm cf:dev`.

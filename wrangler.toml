@@ -4,3 +4,9 @@
 name = "fasttick"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
+
+# Variables públicas para la función de vista previa (functions/e/[slug].ts).
+# El build del frontend las toma de .env.production.
+[vars]
+VITE_SUPABASE_URL = "https://mvtivhxgpfsbyzkepicv.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_550mKTL4vtwh9w5h9oPIAw_s9igTZNH"
