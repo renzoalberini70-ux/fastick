@@ -25,6 +25,7 @@ export const router = createBrowserRouter([
       { path: '/checkout/:token', element: <CheckoutMockPage /> },
       { path: '/entradas/:token', element: <EntradasPage /> },
 
+      { path: '/privacidad', lazy: async () => ({ Component: (await import('@/pages/PrivacidadPage')).PrivacidadPage }) },
       { path: '/login', element: <LoginPage /> },
       { path: '/registro', element: <RegisterPage /> },
       { path: '/inicio', element: <InicioPorRol /> },
