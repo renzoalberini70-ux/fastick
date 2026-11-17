@@ -9,16 +9,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { mensajeError } from '@/lib/errors'
-import { cn } from '@/lib/utils'
 import { actualizarNombre, cambiarContrasena } from '@/services/cuenta'
 import type { Rol } from '@/types'
 
-const ROLES: { rol: Rol; titulo: string; descripcion: string; icono: typeof Store }[] = [
-  { rol: 'PRODUCTORA', titulo: 'Productora', descripcion: 'Crea eventos, vende entradas y gestiona vendedores.', icono: Store },
-  { rol: 'VENDEDOR', titulo: 'Vendedor', descripcion: 'Vende entradas de los eventos a los que lo invitan.', icono: Briefcase },
-  { rol: 'ESCANER', titulo: 'Escaneo', descripcion: 'Controla las entradas en la puerta de los eventos a los que lo invitan.', icono: ScanLine },
-  { rol: 'SUPERADMIN', titulo: 'Superadmin', descripcion: 'Administra la plataforma.', icono: ShieldCheck },
-]
+const ROLES: Record<Rol, { titulo: string; descripcion: string; icono: typeof Store }> = {
+  PRODUCTORA: { titulo: 'Productora', descripcion: 'Crea eventos, vende entradas y gestiona vendedores.', icono: Store },
+  VENDEDOR: { titulo: 'Vendedor', descripcion: 'Vende entradas de los eventos a los que lo invitan.', icono: Briefcase },
+  ESCANER: { titulo: 'Escaneo', descripcion: 'Controla las entradas en la puerta de los eventos a los que lo invitan.', icono: ScanLine },
+  SUPERADMIN: { titulo: 'Superadmin', descripcion: 'Administra la plataforma.', icono: ShieldCheck },
+}
 
 const ETIQUETA_NOMBRE: Record<Rol, { label: string; ayuda: string }> = {
   PRODUCTORA: {
@@ -35,6 +34,8 @@ export function CuentaPage() {
   const { session, profile, refreshProfile } = useAuth()
   if (!profile || !session) return null
 
+  const rolActual = ROLES[profile.rol]
+  const IconoRol = rolActual.icono
   const conGoogle = session.user.app_metadata.providers?.includes('google') && !session.user.app_metadata.providers?.includes('email')
 
   return (
@@ -47,32 +48,20 @@ export function CuentaPage() {
       <Card>
         <CardHeader>
           <CardTitle>Tipo de cuenta</CardTitle>
-          <CardDescription>
-            El tipo de cuenta no se puede cambiar desde acá: las productoras se registran, los vendedores entran por invitación y el
-            superadmin lo asigna FastTick.
-          </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
-          {ROLES.map(({ rol, titulo, descripcion, icono: Icono }) => {
-            const actual = rol === profile.rol
-            return (
-              <div
-                key={rol}
-                aria-current={actual ? 'true' : undefined}
-                className={cn(
-                  'rounded-xl border p-4 transition-colors',
-                  actual ? 'border-primary bg-primary/10' : 'opacity-50',
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <Icono className={cn('size-5', actual ? 'text-primary' : 'text-muted-foreground')} />
-                  {actual && <Badge>Tu cuenta</Badge>}
-                </div>
-                <p className="mt-3 font-semibold">{titulo}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{descripcion}</p>
-              </div>
-            )
-          })}
+        <CardContent>
+          {/* Solo el rol de esta cuenta: los demás no se muestran. */}
+          <div aria-current="true" className="flex items-start gap-4 rounded-xl border border-primary bg-primary/10 p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-uv">
+              <IconoRol className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 font-semibold">
+                {rolActual.titulo} <Badge>Tu cuenta</Badge>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{rolActual.descripcion}</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
