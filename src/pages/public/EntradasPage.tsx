@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { formatARS, formatFecha } from '@/lib/format'
+import { codigoCorto, formatARS, formatFecha } from '@/lib/format'
 import { obtenerEntradas, reenviarEntradas } from '@/services/public'
 import { NotFoundPage } from '../NotFoundPage'
 
@@ -115,6 +115,10 @@ export function EntradasPage() {
                     <div className={t.estado === 'USADO' ? 'opacity-30' : ''}>
                       <QrImagen valor={t.codigo_qr} alt={`QR de la entrada ${i + 1}`} />
                     </div>
+                    <p className="font-mono text-sm tracking-widest text-muted-foreground">
+                      <span className="sr-only">Código para cargar a mano: </span>
+                      {codigoCorto(t.codigo_qr)}
+                    </p>
                     <Button variant="ghost" size="sm" onClick={() => void descargarQr(t.codigo_qr, `entrada-${i + 1}.png`)}>
                       <Download /> Descargar
                     </Button>

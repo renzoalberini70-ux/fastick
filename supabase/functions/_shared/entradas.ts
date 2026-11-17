@@ -54,6 +54,7 @@ export async function enviarEntradas(admin: SupabaseClient, orderId: string): Pr
       <div style="display:inline-block;margin:8px;padding:12px;border:1px solid #e5e5e5;border-radius:12px;text-align:center">
         <img src="cid:${cid}" width="180" height="180" alt="QR entrada ${i + 1}" style="display:block" />
         <div style="font-size:13px;color:#555;margin-top:6px">Entrada ${i + 1} de ${data.tickets.length}</div>
+        <div style="font-family:monospace;font-size:13px;letter-spacing:2px;color:#555;margin-top:2px">${codigoCorto(ticket.codigo_qr)}</div>
       </div>`)
   }
 
@@ -135,4 +136,10 @@ async function notificarReembolsoPendiente(admin: SupabaseClient, orderId: strin
              <p>La orden quedó en <strong>REEMBOLSO_PENDIENTE</strong>: hay que devolverle el dinero al comprador.</p>`,
     })
   }
+}
+
+/** Código corto para cargar la entrada a mano en la puerta (igual que codigoCorto del frontend). */
+function codigoCorto(codigoQr: string): string {
+  const base = codigoQr.replace(/-/g, '').slice(0, 8).toUpperCase()
+  return `${base.slice(0, 4)}-${base.slice(4)}`
 }

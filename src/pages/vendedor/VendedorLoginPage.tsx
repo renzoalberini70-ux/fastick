@@ -7,7 +7,7 @@ import { mensajeError } from '@/lib/errors'
 import { loginConGoogle, obtenerInvitacion } from '@/services/vendedor'
 import { AuthLayout } from '../auth/AuthLayout'
 
-/** /vendedor/login y /vendedor/invitacion/:token — login exclusivo con Google. */
+/** /vendedor/login, /escaner/login y sus /invitacion/:token — login exclusivo con Google (vendedores y personal de escaneo). */
 export function VendedorLoginPage() {
   const { token } = useParams()
   const [error, setError] = useState<string | null>(null)
@@ -28,10 +28,16 @@ export function VendedorLoginPage() {
 
   return (
     <AuthLayout
-      titulo={invitacion ? 'Te invitaron a vender entradas' : 'Ingreso de vendedores'}
+      titulo={
+        invitacion
+          ? invitacion.tipo === 'ESCANER'
+            ? 'Te invitaron a escanear entradas'
+            : 'Te invitaron a vender entradas'
+          : 'Ingreso de vendedores y personal de escaneo'
+      }
       descripcion={
         invitacion
-          ? `${invitacion.productora} te invitó a vender entradas de "${invitacion.evento}".`
+          ? `${invitacion.productora} te invitó a ${invitacion.tipo === 'ESCANER' ? 'escanear las entradas' : 'vender entradas'} de "${invitacion.evento}".`
           : 'Ingresá con la cuenta de Google a la que te invitaron.'
       }
     >

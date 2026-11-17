@@ -111,6 +111,40 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // Personal de escaneo (rol ESCANER, login exclusivo con Google; acepta en /vendedor/aceptar)
+      {
+        path: '/escaner/invitacion/:token',
+        lazy: async () => ({ Component: (await import('@/pages/vendedor/VendedorLoginPage')).VendedorLoginPage }),
+      },
+      { path: '/escaner/login', lazy: async () => ({ Component: (await import('@/pages/vendedor/VendedorLoginPage')).VendedorLoginPage }) },
+      {
+        path: '/escaner',
+        element: (
+          <RequireRole roles={['ESCANER']}>
+            <Outlet />
+          </RequireRole>
+        ),
+        children: [
+          {
+            lazy: async () => ({ Component: (await import('@/pages/escaner/EscanerLayout')).EscanerLayout }),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import('@/pages/escaner/EscanerEventosPage')).EscanerEventosPage }) },
+            ],
+          },
+        ],
+      },
+
+      // Escáner de entradas a pantalla completa: productora, vendedor o escáner del evento (la base valida el permiso).
+      {
+        path: '/escanear/:eventId',
+        element: (
+          <RequireRole roles={['PRODUCTORA', 'VENDEDOR', 'ESCANER']}>
+            <Outlet />
+          </RequireRole>
+        ),
+        children: [{ index: true, lazy: async () => ({ Component: (await import('@/pages/escaner/EscanearPage')).EscanearPage }) }],
+      },
+
       { path: '*', element: <NotFoundPage /> },
     ],
   },

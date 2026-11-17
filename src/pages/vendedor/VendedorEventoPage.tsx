@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { Copy } from 'lucide-react'
+import { Copy, ScanLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { ButtonLink } from '@/components/ButtonLink'
 import { PantallaCarga } from '@/components/PantallaCarga'
@@ -77,8 +77,17 @@ export function VendedorEventoPage() {
         <ButtonLink variant="link" className="px-0" to="/vendedor">
           ← Mis eventos
         </ButtonLink>
-        <h1 className="text-2xl font-bold">{evento.nombre}</h1>
-        <p className="text-sm text-muted-foreground first-letter:uppercase">{formatFecha(evento.fecha)}</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold">{evento.nombre}</h1>
+            <p className="text-sm text-muted-foreground first-letter:uppercase">{formatFecha(evento.fecha)}</p>
+          </div>
+          {evento.estado !== 'BORRADOR' && (
+            <ButtonLink variant="outline" to={`/escanear/${evento.id}`}>
+              <ScanLine /> Escanear entradas
+            </ButtonLink>
+          )}
+        </div>
       </div>
 
       <Card>
