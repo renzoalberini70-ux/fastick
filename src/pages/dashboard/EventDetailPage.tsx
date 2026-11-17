@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { Calendar, Copy, ExternalLink, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { BarChart3, Calendar, Copy, ExternalLink, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ButtonLink } from '@/components/ButtonLink'
 import { EstadoBadge } from '@/components/EstadoBadge'
@@ -93,6 +93,9 @@ export function EventDetailPage() {
             )}
 
             <div className="flex flex-wrap gap-2">
+              <ButtonLink to={`/panel/eventos/${evento.id}/dashboard`}>
+                <BarChart3 /> Dashboard
+              </ButtonLink>
               {evento.estado === 'BORRADOR' && (
                 <Button onClick={() => void cambiarEstado('PUBLICADO', 'Evento publicado: ya se pueden comprar entradas')}>
                   Publicar

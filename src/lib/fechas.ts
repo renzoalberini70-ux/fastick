@@ -13,7 +13,8 @@ function diaSemanaAR(fecha: Date): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d)
 }
 
-function sumarDias(dia: string, n: number): string {
+/** Suma `n` días a un día "YYYY-MM-DD". */
+export function sumarDias(dia: string, n: number): string {
   const d = new Date(`${dia}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
