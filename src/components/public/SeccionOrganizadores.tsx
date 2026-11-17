@@ -168,7 +168,7 @@ function Escenario({ eventos }: { eventos: EventoPublico[] }) {
               <Zap className="size-[3cqw]" />
             </span>
             <span className="text-[2.3cqw] leading-tight">
-              <span className="block font-semibold text-white">Compra en 12 segundos</span>
+              <span className="block font-semibold text-white">Compra en segundos</span>
               <span className="block text-white/55">Sin registro ni contraseña</span>
             </span>
           </div>
@@ -179,14 +179,7 @@ function Escenario({ eventos }: { eventos: EventoPublico[] }) {
       <div className="anim-rise profundidad absolute top-[24cqw] left-[67cqw] w-[33cqw] [--z:2.6]" style={v({ '--d': '0.6s' })}>
         <div className="anim-float" style={v({ '--dur': '8s', '--d': '0.5s', '--amp': '-6px' })}>
           <div className={cn(VIDRIO, 'p-[3cqw]')}>
-            <div className="flex items-center justify-between text-[2.3cqw] text-white/50">
-              <span className="flex items-center gap-[1.2cqw] font-semibold tracking-[0.12em] uppercase">
-                <span className="relative flex size-[1.6cqw]">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e]/60" />
-                  <span className="relative size-full rounded-full bg-[#22c55e]" />
-                </span>
-                En vivo
-              </span>
+            <div className="flex justify-end text-[2.3cqw] text-white/50">
               <span>ahora</span>
             </div>
             <div key={cobradas} className="anim-rise mt-[2cqw] flex items-center gap-[2.4cqw]" style={v({ '--rise': '8px' })}>
@@ -200,7 +193,7 @@ function Escenario({ eventos }: { eventos: EventoPublico[] }) {
                 </span>
               </span>
             </div>
-            <div className="mt-[2.4cqw] border-t border-white/8 pt-[2cqw] text-[2.1cqw] text-white/45">Directo a tu Mercado Pago</div>
+            <div className="mt-[2.4cqw] border-t border-white/8 pt-[2cqw] text-[2.1cqw] text-white/45">Entradas directo a tu mail</div>
           </div>
         </div>
       </div>
