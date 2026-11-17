@@ -63,6 +63,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"event_escaneres": {
+                  Row: {
+                    "accepted_at": string | null,"email": string,"estado": Database["public"]['Enums']["estado_invitacion"],"event_id": string,"id": string,"invited_at": string,"token": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"email": string,"estado"?: Database["public"]['Enums']["estado_invitacion"],"event_id": string,"id"?: string,"invited_at"?: string,"token"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"email"?: string,"estado"?: Database["public"]['Enums']["estado_invitacion"],"event_id"?: string,"id"?: string,"invited_at"?: string,"token"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_escaneres_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "eventos_publicos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_escaneres_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_escaneres_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_vendedores": {
                   Row: {
                     "accepted_at": string | null,"email": string,"estado": Database["public"]['Enums']["estado_invitacion"],"event_id": string,"id": string,"invited_at": string,"token": string,"user_id": string | null
@@ -215,17 +247,23 @@ isOneToOne: false
                   ]
                 },"tickets": {
                   Row: {
-                    "codigo_qr": string,"created_at": string,"estado": Database["public"]['Enums']["estado_ticket"],"id": string,"order_id": string,"used_at": string | null
+                    "codigo_qr": string,"created_at": string,"escaneado_por": string | null,"estado": Database["public"]['Enums']["estado_ticket"],"id": string,"order_id": string,"used_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "codigo_qr"?: string,"created_at"?: string,"estado"?: Database["public"]['Enums']["estado_ticket"],"id"?: string,"order_id": string,"used_at"?: string | null
+                    "codigo_qr"?: string,"created_at"?: string,"escaneado_por"?: string | null,"estado"?: Database["public"]['Enums']["estado_ticket"],"id"?: string,"order_id": string,"used_at"?: string | null
                   }
                   Update: {
-                    "codigo_qr"?: string,"created_at"?: string,"estado"?: Database["public"]['Enums']["estado_ticket"],"id"?: string,"order_id"?: string,"used_at"?: string | null
+                    "codigo_qr"?: string,"created_at"?: string,"escaneado_por"?: string | null,"estado"?: Database["public"]['Enums']["estado_ticket"],"id"?: string,"order_id"?: string,"used_at"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "tickets_escaneado_por_fkey"
+      columns: ["escaneado_por"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "tickets_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -284,6 +322,9 @@ isOneToOne: false
 "desconectar_cobro":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"eventos_para_escanear":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "generar_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -307,10 +348,16 @@ isOneToOne: false
                            },
 "rechazar_compra_creditos":
 { Args: { "p_transaction_id": string }; Returns: undefined
+                           },
+"resumen_escaneo":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
+"validar_entrada":
+{ Args: { "p_codigo": string,"p_event_id": string }; Returns: Json
                            }
           }
           Enums: {
-            "canal_venta": "ONLINE"|"MANUAL","estado_evento": "BORRADOR"|"PUBLICADO"|"FINALIZADO","estado_invitacion": "PENDIENTE"|"ACEPTADA"|"REVOCADA","estado_pago_credito": "PENDIENTE"|"PAGADO"|"RECHAZADO","estado_pago_orden": "PENDIENTE"|"PAGADO"|"RECHAZADO"|"EXPIRADO"|"REEMBOLSO_PENDIENTE","estado_tanda": "PENDIENTE"|"VIGENTE"|"AGOTADA"|"CERRADA","estado_ticket": "VALIDO"|"USADO","proveedor_pago": "MERCADOPAGO"|"STRIPE"|"MANUAL","rol_usuario": "SUPERADMIN"|"PRODUCTORA"|"VENDEDOR","tipo_activacion": "AUTOMATICA"|"MANUAL"
+            "canal_venta": "ONLINE"|"MANUAL","estado_evento": "BORRADOR"|"PUBLICADO"|"FINALIZADO","estado_invitacion": "PENDIENTE"|"ACEPTADA"|"REVOCADA","estado_pago_credito": "PENDIENTE"|"PAGADO"|"RECHAZADO","estado_pago_orden": "PENDIENTE"|"PAGADO"|"RECHAZADO"|"EXPIRADO"|"REEMBOLSO_PENDIENTE","estado_tanda": "PENDIENTE"|"VIGENTE"|"AGOTADA"|"CERRADA","estado_ticket": "VALIDO"|"USADO","proveedor_pago": "MERCADOPAGO"|"STRIPE"|"MANUAL","rol_usuario": "SUPERADMIN"|"PRODUCTORA"|"VENDEDOR"|"ESCANER","tipo_activacion": "AUTOMATICA"|"MANUAL"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -430,7 +477,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "canal_venta": ["ONLINE", "MANUAL"],"estado_evento": ["BORRADOR", "PUBLICADO", "FINALIZADO"],"estado_invitacion": ["PENDIENTE", "ACEPTADA", "REVOCADA"],"estado_pago_credito": ["PENDIENTE", "PAGADO", "RECHAZADO"],"estado_pago_orden": ["PENDIENTE", "PAGADO", "RECHAZADO", "EXPIRADO", "REEMBOLSO_PENDIENTE"],"estado_tanda": ["PENDIENTE", "VIGENTE", "AGOTADA", "CERRADA"],"estado_ticket": ["VALIDO", "USADO"],"proveedor_pago": ["MERCADOPAGO", "STRIPE", "MANUAL"],"rol_usuario": ["SUPERADMIN", "PRODUCTORA", "VENDEDOR"],"tipo_activacion": ["AUTOMATICA", "MANUAL"]
+            "canal_venta": ["ONLINE", "MANUAL"],"estado_evento": ["BORRADOR", "PUBLICADO", "FINALIZADO"],"estado_invitacion": ["PENDIENTE", "ACEPTADA", "REVOCADA"],"estado_pago_credito": ["PENDIENTE", "PAGADO", "RECHAZADO"],"estado_pago_orden": ["PENDIENTE", "PAGADO", "RECHAZADO", "EXPIRADO", "REEMBOLSO_PENDIENTE"],"estado_tanda": ["PENDIENTE", "VIGENTE", "AGOTADA", "CERRADA"],"estado_ticket": ["VALIDO", "USADO"],"proveedor_pago": ["MERCADOPAGO", "STRIPE", "MANUAL"],"rol_usuario": ["SUPERADMIN", "PRODUCTORA", "VENDEDOR", "ESCANER"],"tipo_activacion": ["AUTOMATICA", "MANUAL"]
           }
         }
 } as const

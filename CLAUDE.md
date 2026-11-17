@@ -10,6 +10,7 @@ Tipos de usuarios:
 - **Productoras** (se registran): crean y administran sus eventos, cargan tandas de precio, configuran su método de cobro y compran créditos para poder vender entradas.
 - **Vendedores** (se registran por invitación): gente que una productora invita, evento por evento, para vender entradas por fuera de la app (efectivo, transferencia, etc.). Cargan la venta manualmente y solo ven sus propias ventas, nunca las del evento completo.
 - **Compradores finales** (NO se registran): entran al link público de un evento, compran entradas, reciben sus QR por email + un link para copiarlos.
+- **Personal de escaneo** (rol `ESCANER`, se registra por invitación): gente que una productora invita, evento por evento, para controlar las entradas en la puerta. Solo puede escanear QR de esos eventos; nada más.
 
 Hay un **Superadmin** que administra toda la plataforma (productoras, paquetes de crédito, precios y moderación).
 
@@ -20,7 +21,10 @@ Hay un **Superadmin** que administra toda la plataforma (productoras, paquetes d
 | **Superadmin** | Sí (uno o pocos usuarios, creados mediante un proceso administrativo seguro) | Ver todas las productoras y eventos, configurar los paquetes de crédito y sus precios, ver ventas globales, suspender productoras |
 | **Productora** | Sí (email + contraseña mediante Supabase Auth) | Crear/editar eventos, configurar tandas de precio, activar manualmente una tanda, configurar método de cobro, comprar créditos, ver ventas y estadísticas de sus eventos, invitar/revocar vendedores por evento |
 | **Vendedor** | Sí, por invitación de una productora a un evento puntual — login exclusivo con Google OAuth (sin contraseña propia) | Ver los eventos a los que fue invitado, cargar ventas manuales (email + cantidad, sin pasarela de pago — cobra por fuera de la app) y ver únicamente sus propias ventas de esos eventos |
+| **Escáner** (`ESCANER`) | Sí, por invitación de una productora a un evento puntual — login exclusivo con Google OAuth | **Solo** escanear los QR de los eventos a los que fue invitado. No ve eventos, ventas, tandas ni compradores por las tablas: todo lo que necesita lo recibe por RPC con datos mínimos |
 | **Comprador** | No | Entra a `fasttick.com/e/[slug-evento]`, compra entradas de la tanda vigente y recibe QRs |
+
+También escanean entradas la **productora** (sus eventos) y los **vendedores** (los eventos donde tienen invitación aceptada). El superadmin no escanea.
 
 ### 2.1 Vendedor — detalle
 
@@ -31,6 +35,15 @@ Hay un **Superadmin** que administra toda la plataforma (productoras, paquetes d
 - Cada venta manual del vendedor crea una `orders` con `canal: MANUAL` y `vendedor_id`. Como no pasa por pasarela, **la orden se crea directamente como `PAGADO`** (ver sección 8) y en la misma transacción genera tickets, **descuenta crédito de la productora** (1 crédito = 1 QR, igual que una venta online) y luego se manda el email. Si la productora no tiene créditos suficientes o la tanda no tiene stock suficiente, la venta se rechaza (ver sección 5).
 - No hay integración de cobro para el vendedor: el dinero lo maneja él por fuera de la plataforma.
 - **Implementación:** la validación y aceptación es la RPC `public.aceptar_invitaciones()` (exige proveedor `google` y email verificado en `auth.users`, rechaza emails de productora/superadmin, crea el perfil `VENDEDOR` y acepta todas las invitaciones `PENDIENTE` del email en una transacción). La venta manual es la Edge Function `crear-venta-manual` → RPC `crear_venta_manual` (corre como el usuario) y después envía el email. El email de invitación lo manda la Edge Function `enviar-invitacion`. Para habilitar Google en local ver el bloque `[auth.external.google]` de `supabase/config.toml`.
+
+### 2.2 Escáner y escaneo en la puerta — detalle
+
+- Las invitaciones de escáner van en una **tabla propia**, `event_escaneres` (no en `event_vendedores`), para que ninguna política que da acceso a "vendedores del evento" alcance al escáner. Mismo flujo que los vendedores: invitación por evento → login con Google con ese email → `aceptar_invitaciones()`.
+- `aceptar_invitaciones()` maneja los dos tipos: sin perfil, si hay alguna invitación de vendedor pendiente crea `VENDEDOR`, si no `ESCANER`. Un `VENDEDOR` acepta invitaciones de vendedor y de escáner. Un `ESCANER` acepta solo las de escáner (`SOLO_ESCANEO` si lo invitan a vender). Devuelve el `rol` para redirigir al panel correcto.
+- Permiso de escaneo: `private.puede_escanear_evento()` = productora dueña, vendedor aceptado o escáner aceptado (activos).
+- **Escanear** = RPC `validar_entrada(event_id, codigo)`: bloquea el ticket (`FOR UPDATE`), verifica que sea de ese evento y de una orden `PAGADO`, y lo pasa a `USADO` una sola vez, guardando `used_at` y `escaneado_por`. Resultados: `VALIDA`, `YA_USADA` (con hora y quién), `OTRO_EVENTO` (sin revelar cuál), `NO_PAGADA`, `NO_EXISTE`, `CODIGO_INVALIDO`. Nunca se valida en el cliente.
+- **Código corto** para cargar a mano: los primeros 8 caracteres del QR (`3F2A-9C1E`), visible debajo de cada QR en "mis entradas" y en el email. Se busca solo entre las entradas de ese evento; si es ambiguo, no se acepta.
+- Pantalla `/escanear/:eventId` (productora, vendedor o escáner): cámara con `BarcodeDetector` nativo o `jsQR` de respaldo (`src/hooks/useCamaraQr.ts`), resultado a pantalla completa (verde pasa / rojo no pasa, con vibración y sonido), contador de ingresos (`resumen_escaneo`) y carga manual. La cámara solo funciona en HTTPS o localhost. El panel del escáner (`/escaner`) lista sus eventos con `eventos_para_escanear()`.
 
 ## 3. Flujos principales
 
@@ -103,14 +116,15 @@ No se usa una Supabase Edge Function para esto porque Supabase no sirve `text/ht
 
 El modelo relacional vive en PostgreSQL de Supabase. No usar Prisma ni `schema.prisma`. Las tablas de la aplicación se ubican en el esquema `public`; la identidad y las credenciales las administra Supabase Auth en `auth.users`.
 
-- **`profiles`** — perfil asociado a `auth.users`: `id` (UUID, PK y FK a `auth.users.id`), `email`, `nombre`, `rol` (`SUPERADMIN` | `PRODUCTORA` | `VENDEDOR`), `credit_balance` (entero, `CHECK >= 0`), `activo`, `created_at`. No guardar `passwordHash`: las contraseñas son responsabilidad exclusiva de Supabase Auth.
+- **`profiles`** — perfil asociado a `auth.users`: `id` (UUID, PK y FK a `auth.users.id`), `email`, `nombre`, `rol` (`SUPERADMIN` | `PRODUCTORA` | `VENDEDOR` | `ESCANER`), `credit_balance` (entero, `CHECK >= 0`), `activo`, `created_at`. No guardar `passwordHash`: las contraseñas son responsabilidad exclusiva de Supabase Auth.
 - **`payment_configs`** — `id`, `user_id` (productora, FK a `profiles.id`), `proveedor` (`MERCADOPAGO` | `STRIPE` | `MANUAL`), `credenciales_secret_id` (referencia a un secreto de Supabase Vault — las credenciales nunca en texto plano), `activo`. Único por `(user_id, proveedor)`.
 - **`events`** — `id`, `productora_id`, `nombre`, `descripcion`, `fecha`, `lugar`, `imagen_url`, `slug` (único), `estado` (`BORRADOR` | `PUBLICADO` | `FINALIZADO`), `created_at`.
 - **`event_vendedores`** (invitación/membresía de vendedor a un evento) — `id`, `event_id`, `email`, `user_id` (nullable hasta aceptar, FK a `profiles.id`), `estado` (`PENDIENTE` | `ACEPTADA` | `REVOCADA`), `token` (único, link de invitación), `invited_at`, `accepted_at`. Único por `(event_id, email)`.
 - **`price_tiers`** (tanda) — `id`, `event_id`, `nombre`, `precio`, `cantidad_total` (límite de QRs de la tanda, `CHECK > 0`), `cantidad_vendida` (`CHECK cantidad_vendida <= cantidad_total`), `orden`, `estado` (`PENDIENTE` | `VIGENTE` | `AGOTADA` | `CERRADA`), `fecha_limite` (`timestamptz`, nullable), `activada_at` (nullable), `activacion` (`AUTOMATICA` | `MANUAL`, nullable — cómo pasó a vigente). Índice único parcial para garantizar **una sola tanda `VIGENTE` por evento**: `UNIQUE (event_id) WHERE estado = 'VIGENTE'`.
 - **`orders`** (compra) — `id`, `event_id`, `price_tier_id`, `email`, `cantidad_entradas`, `monto_total`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO` | `EXPIRADO` | `REEMBOLSO_PENDIENTE`), `reservada_hasta` (`timestamptz`, nullable — solo para órdenes online `PENDIENTE`), `access_token` (único, aleatorio), `canal` (`ONLINE` | `MANUAL`), `vendedor_id` (nullable, quién la cargó si fue venta manual), `pago_externo_id` (nullable, único — id del pago en la pasarela, para idempotencia del webhook), `created_at`, `paid_at`, `entradas_enviadas_at` (nullable — último envío del email con QRs; limita reenvíos a 1 por minuto).
 - **`private.configuracion`** (una sola fila, no expuesta por la API) — `reserva_minutos` (default 15), `max_entradas_por_compra` (default 20, tope por compra online para evitar que alguien reserve todo el stock).
-- **`tickets`** — `id`, `order_id`, `codigo_qr` (UUID único), `estado` (`VALIDO` | `USADO`), `used_at`, `created_at`.
+- **`event_escaneres`** (invitación/membresía de escáner a un evento) — misma forma que `event_vendedores`. Único por `(event_id, email)`.
+- **`tickets`** — `id`, `order_id`, `codigo_qr` (UUID único), `estado` (`VALIDO` | `USADO`), `used_at`, `escaneado_por` (nullable, FK a `profiles.id`), `created_at`.
 - **`credit_packages`** — `id`, `nombre`, `cantidad_creditos`, `precio_por_credito`, `activo` (editable por Superadmin; precios iniciales en sección 5).
 - **`credit_transactions`** — `id`, `productora_id`, `credit_package_id`, `cantidad_creditos`, `monto_pagado`, `estado_pago` (`PENDIENTE` | `PAGADO` | `RECHAZADO`), `pago_externo_id` (nullable, único), `created_at`, `paid_at`. Guarda cantidad y monto al momento de la compra (el paquete puede editarse después).
 
@@ -240,6 +254,8 @@ La estructura exacta puede evolucionar, pero debe respetar la separación entre 
 - **Estilo visual ("Electric Night"):** tokens en `src/index.css`. Tema oscuro único (sin selector claro/oscuro; `<html class="dark">` para que apliquen las variantes `dark:` de shadcn/ui). Fondo `#09090f`, superficies `#171725`, texto `#f8fafc`, texto secundario `#9d9db8`, bordes `#262639`, radio base 1rem. Primario = violeta eléctrico `#7c3aed` con texto blanco: botones de acción, foco e isotipo. `acento` = magenta `#c026d3` solo como relleno (badges, con texto blanco). Para texto o íconos de color sobre fondo oscuro usar las variantes claras, porque los tonos base no llegan a 4.5:1 en texto chico: `uv` (`#a78bfa`, violeta) y `acento-claro` (`#e879f9`, magenta). No usar `bg-primary` como fondo de bloques grandes: para eso, `bg-card` con `border`. Los QR se muestran siempre oscuros sobre blanco. Tipografías libres: Inter (texto), Outfit (títulos, `font-heading`) y Mansalva (detalles, `font-marker`). Formato de hora 24 h.
 - **Movimiento y formato público:** utilidades en `src/index.css` (`anim-reveal`, `anim-rise`, `anim-deal`, `anim-slap`, `anim-pop`, `anim-float`, `anim-marquee-y`, `anim-progress`, `resaltador`, `profundidad`, `entrada-muesca`, `cta`) con curvas `--ease-out-strong` y resortes `--ft-settle/--ft-pop/--ft-slap`. `<Reveal>` (src/components/motion) anima al entrar en pantalla y `useParallax` mueve capas con el mouse. Todo respeta `prefers-reduced-motion`. Componentes públicos en `src/components/public/` (encabezado vidrio, carrusel de destacados, cartelera con filtros, sección de productoras, tarjeta de evento).
 - **Marca:** isotipo = monograma FT (una T cuya mitad derecha forma una F, inclinada 12°, con muesca de troquel), siempre violeta `#7c3aed` sobre oscuro, o monocromo blanco/negro. Logotipo "FastTick" en Outfit 800, tracking −0.035em, color blanco `#f8fafc`. En la versión horizontal, el isotipo mide 1.3 × la altura de mayúscula. Componentes `Logo` (horizontal) y `LogoMark` (isotipo, usa `currentColor`) en `src/components/Logo.tsx`. Archivos SVG (isotipo, logotipo en trazos, horizontal, monocromos y avatar) en `public/brand/`, más `public/favicon.svg`, generados con `scripts/generar-marca.py`. El magenta no se usa en la marca, solo en detalles de la interfaz.
+- **Gráficos:** componentes propios en SVG (`src/components/graficos/`, sin librería): `GraficoSerie` (columnas o línea, con tooltip por hover y teclado, y "Ver datos en tabla"), `BarraSegmentada` y `Medidor`. Una sola serie va en `primary`, sin leyenda. Para series con identidad (canal de venta) usar `serie-online` (`#7c3aed`) y `serie-vendedores` (`#1a9fd6`): par validado para daltonismo. **No** usar violeta + magenta como par de series, porque con protanopía se confunden.
+- **Dashboard del evento** (`/panel/eventos/:id/dashboard`): las métricas se calculan en el cliente con `calcularEstadisticas` (`src/lib/estadisticas.ts`, con tests) a partir de lo que la productora ya lee por RLS (órdenes, tandas, invitaciones), agrupado en hora argentina. Ingresos = órdenes `PAGADO`; la conversión online excluye las reservas todavía vigentes.
 - Toda la lógica de negocio sensible (descuento de créditos, reservas, cambio de tandas, generación/confirmación de tickets, validación de invitaciones, cambios de roles y confirmación de pagos) debe ejecutarse en Supabase Edge Functions y/o funciones SQL RPC con permisos controlados. Nunca confiar en el cliente para estas operaciones.
 - Configurar RLS en **todas** las tablas expuestas a través de la API de Supabase. Aplicar mínimo privilegio: productoras solo acceden a sus propios eventos, tandas, órdenes y datos; vendedores solo a los eventos a los que fueron invitados y a sus propias ventas; compradores solo acceden a sus entradas mediante un token seguro y una operación limitada; `anon` solo lee la vista `eventos_publicos`; Superadmin mediante operaciones administrativas verificadas.
 - No confiar en que ocultar botones o proteger rutas en React sea autorización suficiente. La autorización real debe estar en RLS y/o en Edge Functions/RPC.
@@ -266,12 +282,11 @@ La estructura exacta puede evolucionar, pero debe respetar la separación entre 
 7. Vista previa del link del evento (Netlify Edge Function + meta tags OG).
 8. Integración real de pago para compra de créditos (Mercado Pago).
 9. **Al final:** configuración de método de cobro por productora (Mercado Pago Connect / Stripe Connect) para que cada una cobre sus propias entradas.
-10. Escaneo de QR en la puerta del evento (app/página simple de validación) — no pedido explícitamente pero probablemente lo vas a necesitar, avisame si lo sumamos al alcance.
+10. ~~Escaneo de QR en la puerta del evento~~ — implementado (rol `ESCANER`, ver sección 2.2).
 
 ## 10. Supuestos y preguntas abiertas (confirmar con el dueño del proyecto)
 
 - ¿La comisión de FastTick es solo la venta de créditos, o además se queda con un % de cada venta?
 - ¿Las entradas se pueden transferir/revender entre compradores?
-- ¿Hace falta control de acceso en la puerta (escaneo de QR) como parte del MVP o es una fase 2?
 - Duración de la reserva: se asumen 15 minutos (configurable en `private.configuracion`).
 - Tope de entradas por compra online: se asumen 20 (configurable en `private.configuracion`). Las ventas manuales de vendedores tienen tope técnico de 1000 por carga.

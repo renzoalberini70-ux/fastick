@@ -56,10 +56,10 @@ test('productora: registro, evento, tandas, publicación y activación manual', 
 
   // Invitar vendedor
   await page.getByLabel('Email del vendedor').fill('vendedor@e2e.fasttick')
-  await page.getByRole('button', { name: 'Invitar' }).click()
+  await page.getByRole('button', { name: 'Invitar vendedor' }).click()
   await expect(page.getByRole('cell', { name: 'vendedor@e2e.fasttick' })).toBeVisible()
 
   // Listado
   await page.getByRole('link', { name: 'Eventos' }).click()
-  await expect(page.getByRole('row', { name: /Fiesta de Prueba/ }).getByText('2da tanda')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Fiesta de Prueba/ }).getByText('2da tanda')).toBeVisible()
 })

@@ -83,30 +83,29 @@ export function CreditsPage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {paquetes?.map((p) => (
-          <Card key={p.id}>
-            <CardHeader>
-              <CardTitle className="text-xl">{formatNumero(p.cantidad_creditos)} créditos</CardTitle>
-              <CardDescription>
-                {formatARS(p.precio_por_credito)} por crédito
-                {p.precio_por_credito === mejorPrecio && paquetes.length > 1 && (
-                  <Badge variant="secondary" className="ml-2">
-                    Mejor precio
-                  </Badge>
-                )}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold">{formatARS(p.cantidad_creditos * p.precio_por_credito)}</p>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full" disabled={comprando !== null} onClick={() => void onComprar(p.id)}>
-                {comprando === p.id ? 'Redirigiendo…' : 'Comprar'}
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+      <div className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+        {paquetes?.map((p) => {
+          const destacado = p.precio_por_credito === mejorPrecio && paquetes.length > 1
+          return (
+            // overflow-visible: la etiqueta "Mejor precio" se apoya sobre el borde superior sin desplazar el contenido.
+            <Card key={p.id} className={`relative overflow-visible ${destacado ? 'ring-2 ring-primary' : ''}`}>
+              {destacado && <Badge className="absolute -top-2.5 right-4">Mejor precio</Badge>}
+              <CardHeader>
+                <CardTitle className="text-xl">{formatNumero(p.cantidad_creditos)} créditos</CardTitle>
+                <CardDescription>{formatARS(p.precio_por_credito)} por crédito</CardDescription>
+              </CardHeader>
+              {/* flex-1: el pie con el botón queda abajo aunque la grilla estire la card. */}
+              <CardContent className="flex-1">
+                <p className="text-2xl font-bold">{formatARS(p.cantidad_creditos * p.precio_por_credito)}</p>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full" disabled={comprando !== null} onClick={() => void onComprar(p.id)}>
+                  {comprando === p.id ? 'Redirigiendo…' : 'Comprar'}
+                </Button>
+              </CardFooter>
+            </Card>
+          )
+        })}
       </div>
 
       <Card>

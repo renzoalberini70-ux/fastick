@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useAuth } from '@/app/auth-context'
+import { rutaInicial } from '@/app/rutas'
 import { ButtonLink } from '@/components/ButtonLink'
 import { PantallaCarga } from '@/components/PantallaCarga'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -25,7 +26,7 @@ export function AceptarInvitacionPage() {
           return
         }
         await refreshProfile()
-        navigate('/vendedor', { replace: true })
+        navigate(res.rol ? rutaInicial(res.rol) : '/inicio', { replace: true })
       })
       .catch(() => setError(mensajeAceptacion()))
   }, [loading, session, refreshProfile, navigate])

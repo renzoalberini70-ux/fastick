@@ -8,6 +8,7 @@ export type Ticket = Tables<'tickets'>
 export type PaqueteCreditos = Tables<'credit_packages'>
 export type TransaccionCreditos = Tables<'credit_transactions'>
 export type InvitacionVendedor = Tables<'event_vendedores'>
+export type InvitacionEscaner = Tables<'event_escaneres'>
 export type EventoPublico = Tables<'eventos_publicos'>
 
 export type Rol = Enums<'rol_usuario'>

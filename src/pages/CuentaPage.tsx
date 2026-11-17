@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Briefcase, KeyRound, ShieldCheck, Store, UserRound } from 'lucide-react'
+import { Briefcase, KeyRound, ScanLine, ShieldCheck, Store, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth-context'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -16,6 +16,7 @@ import type { Rol } from '@/types'
 const ROLES: { rol: Rol; titulo: string; descripcion: string; icono: typeof Store }[] = [
   { rol: 'PRODUCTORA', titulo: 'Productora', descripcion: 'Crea eventos, vende entradas y gestiona vendedores.', icono: Store },
   { rol: 'VENDEDOR', titulo: 'Vendedor', descripcion: 'Vende entradas de los eventos a los que lo invitan.', icono: Briefcase },
+  { rol: 'ESCANER', titulo: 'Escaneo', descripcion: 'Controla las entradas en la puerta de los eventos a los que lo invitan.', icono: ScanLine },
   { rol: 'SUPERADMIN', titulo: 'Superadmin', descripcion: 'Administra la plataforma.', icono: ShieldCheck },
 ]
 
@@ -25,6 +26,7 @@ const ETIQUETA_NOMBRE: Record<Rol, { label: string; ayuda: string }> = {
     ayuda: 'Es el nombre público: aparece como "por …" en tus eventos y en la página de cada evento.',
   },
   VENDEDOR: { label: 'Tu nombre', ayuda: 'Lo ve la productora en el listado de vendedores.' },
+  ESCANER: { label: 'Tu nombre', ayuda: 'Aparece cuando una entrada ya fue escaneada por vos.' },
   SUPERADMIN: { label: 'Tu nombre', ayuda: 'Solo se usa dentro del panel.' },
 }
 

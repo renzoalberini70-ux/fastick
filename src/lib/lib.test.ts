@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mensajeError } from './errors'
-import { formatARS, inputLocalToIso, isoToInputLocal } from './format'
+import { codigoCorto, formatARS, inputLocalToIso, isoToInputLocal } from './format'
 import { generarSlug, SLUG_REGEX, slugify } from './slug'
 
 describe('slug', () => {
@@ -35,5 +35,11 @@ describe('mensajeError', () => {
     expect(mensajeError({ code: '42501', message: 'x' })).toBe('No tenés permisos para hacer esto.')
     expect(mensajeError({ message: 'Invalid login credentials' })).toBe('Email o contraseña incorrectos.')
     expect(mensajeError(null)).toBe('Ocurrió un error inesperado.')
+  })
+})
+
+describe('codigoCorto', () => {
+  it('primeros 8 caracteres del QR, en mayúsculas y separados', () => {
+    expect(codigoCorto('3f2a9c1e-77aa-4b2b-9c3d-0123456789ab')).toBe('3F2A-9C1E')
   })
 })

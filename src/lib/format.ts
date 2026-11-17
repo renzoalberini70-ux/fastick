@@ -40,3 +40,9 @@ export function inputLocalToIso(value: string): string | null {
 export function formatNumero(n: number): string {
   return n.toLocaleString('es-AR')
 }
+
+/** Código corto de una entrada para cargarla a mano en la puerta: "3F2A-9C1E" (primeros 8 caracteres del QR). */
+export function codigoCorto(codigoQr: string): string {
+  const base = codigoQr.replace(/-/g, '').slice(0, 8).toUpperCase()
+  return `${base.slice(0, 4)}-${base.slice(4)}`
+}

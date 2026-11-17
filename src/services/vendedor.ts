@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import { conFlyerAccesible } from '@/lib/urlLocal'
 import type { EventoConTandas } from '@/services/events'
+import type { Rol } from '@/types'
 import type { MotivoRechazo } from '@/types/compra'
 
 export type MotivoAceptacion =
@@ -10,6 +11,7 @@ export type MotivoAceptacion =
   | 'ROL_INCOMPATIBLE'
   | 'CUENTA_SUSPENDIDA'
   | 'SIN_INVITACION'
+  | 'SOLO_ESCANEO'
 
 export async function loginConGoogle(): Promise<void> {
   const { error } = await supabase.auth.signInWithOAuth({
@@ -19,19 +21,27 @@ export async function loginConGoogle(): Promise<void> {
   if (error) throw error
 }
 
-/** Valida en la base (RPC) y acepta todas las invitaciones pendientes del email. */
-export async function aceptarInvitaciones(): Promise<{ ok: boolean; motivo?: MotivoAceptacion; aceptadas?: number }> {
+export type ResultadoAceptacion = { ok: boolean; motivo?: MotivoAceptacion; aceptadas?: number; rol?: Rol }
+
+/** Valida en la base (RPC) y acepta las invitaciones pendientes del email (de vendedor y de escáner). */
+export async function aceptarInvitaciones(): Promise<ResultadoAceptacion> {
   const { data, error } = await supabase.rpc('aceptar_invitaciones')
   if (error) throw error
-  return data as { ok: boolean; motivo?: MotivoAceptacion; aceptadas?: number }
+  return data as ResultadoAceptacion
 }
 
-export async function obtenerInvitacion(
-  token: string,
-): Promise<{ evento: string; productora: string; estado: string; email_parcial: string } | null> {
+export type InvitacionPublica = {
+  tipo: 'VENDEDOR' | 'ESCANER'
+  evento: string
+  productora: string
+  estado: string
+  email_parcial: string
+}
+
+export async function obtenerInvitacion(token: string): Promise<InvitacionPublica | null> {
   const { data, error } = await supabase.rpc('obtener_invitacion', { p_token: token })
   if (error) throw error
-  return data as { evento: string; productora: string; estado: string; email_parcial: string } | null
+  return data as InvitacionPublica | null
 }
 
 /** Eventos donde el vendedor tiene invitación ACEPTADA (RLS filtra el resto). */
@@ -62,13 +72,15 @@ export async function crearVentaManual(eventId: string, cantidad: number, email:
 export function mensajeAceptacion(motivo?: MotivoAceptacion): string {
   switch (motivo) {
     case 'SOLO_GOOGLE':
-      return 'Los vendedores ingresan solo con Google.'
+      return 'Los vendedores y el personal de escaneo ingresan solo con Google.'
     case 'EMAIL_NO_VERIFICADO':
       return 'Tu email de Google no está verificado.'
     case 'ROL_INCOMPATIBLE':
-      return 'Este email ya está registrado como productora o administrador, así que no puede usarse como vendedor.'
+      return 'Este email ya está registrado como productora o administrador, así que no puede usarse como vendedor ni para escanear.'
     case 'CUENTA_SUSPENDIDA':
-      return 'Tu cuenta de vendedor está suspendida.'
+      return 'Tu cuenta está suspendida.'
+    case 'SOLO_ESCANEO':
+      return 'Tu cuenta es solo para escanear entradas, así que no puede usarse para vender. Pedile a la productora que te invite con otro email.'
     case 'SIN_INVITACION':
       return 'No encontramos invitaciones para tu email. Pedile a la productora que te invite con el email de tu cuenta de Google.'
     default:

@@ -26,6 +26,10 @@
     --color-acento: var(--acento);
     --color-acento-foreground: var(--acento-foreground);
     --color-acento-claro: var(--acento-claro);
+    --color-serie-online: var(--serie-online);
+    --color-serie-vendedores: var(--serie-vendedores);
+    --color-exito: var(--exito);
+    --color-rechazo: var(--rechazo);
 
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -94,6 +98,17 @@
     --acento: #c026d3;
     --acento-foreground: #f8fafc;
     --acento-claro: #e879f9;
+
+    /* Series de gráficos con identidad (canal de venta). Par validado para daltonismo sobre --card
+       (validador de la skill dataviz: CVD ΔE 15.2, visión normal ≥ 15, contraste ≥ 3:1).
+       No usar violeta + magenta como par: con protanopía se confunden (ΔE 4.1). */
+    --serie-online: #7c3aed;
+    --serie-vendedores: #1a9fd6;
+
+    /* Estados del escáner (fondos a pantalla completa con texto blanco: contraste ≥ 5:1).
+       Reservados para "pasa / no pasa"; siempre con ícono y texto, nunca solo color. */
+    --exito: #15803d;
+    --rechazo: #b91c1c;
 
     --chart-1: #7c3aed;
     --chart-2: #c026d3;

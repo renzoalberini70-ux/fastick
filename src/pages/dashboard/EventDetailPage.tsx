@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { Calendar, Copy, ExternalLink, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { BarChart3, Calendar, Copy, ExternalLink, MapPin, Pencil, ScanLine, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ButtonLink } from '@/components/ButtonLink'
 import { EstadoBadge } from '@/components/EstadoBadge'
@@ -12,6 +12,7 @@ import { formatFecha } from '@/lib/format'
 import { actualizarEvento, borrarEvento, obtenerEvento } from '@/services/events'
 import type { EstadoEvento } from '@/types'
 import { TiersSection } from './TiersSection'
+import { EscaneresSection } from './EscaneresSection'
 import { VendedoresSection } from './VendedoresSection'
 import { VentasSection } from './VentasSection'
 
@@ -93,6 +94,14 @@ export function EventDetailPage() {
             )}
 
             <div className="flex flex-wrap gap-2">
+              <ButtonLink to={`/panel/eventos/${evento.id}/dashboard`}>
+                <BarChart3 /> Dashboard
+              </ButtonLink>
+              {evento.estado !== 'BORRADOR' && (
+                <ButtonLink variant="outline" to={`/escanear/${evento.id}`}>
+                  <ScanLine /> Escanear entradas
+                </ButtonLink>
+              )}
               {evento.estado === 'BORRADOR' && (
                 <Button onClick={() => void cambiarEstado('PUBLICADO', 'Evento publicado: ya se pueden comprar entradas')}>
                   Publicar
@@ -131,6 +140,7 @@ export function EventDetailPage() {
       <TiersSection evento={evento} />
       <VentasSection eventId={evento.id} />
       <VendedoresSection eventId={evento.id} />
+      <EscaneresSection eventId={evento.id} />
     </div>
   )
 }
