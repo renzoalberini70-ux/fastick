@@ -191,7 +191,7 @@ Paquetes iniciales en ARS (100% editables desde el panel Superadmin, no hardcode
 - **Supabase Auth** — email/contraseña para Productoras y Superadmin; Google OAuth exclusivamente para Vendedores, sujeto a validación de invitación y rol del lado confiable. El Comprador final nunca necesita autenticarse.
 - **Tailwind CSS + shadcn/ui** — estilos y componentes de interfaz.
 - **`qrcode`** (npm) — generación de códigos QR dentro de una Edge Function o entorno confiable cuando corresponda; no confiar en datos generados por el cliente para validar entradas.
-- **Resend** — envío de emails transaccionales (entradas e invitaciones), invocado desde Edge Functions.
+- **Resend** — envío de emails transaccionales (entradas e invitaciones), invocado desde Edge Functions. Alternativa para demo: SMTP (por ejemplo Gmail con contraseña de aplicación, puerto 465) vía `SMTP_HOST/SMTP_USER/SMTP_PASS`. Orden de prioridad en `supabase/functions/_shared/email.ts`: Resend → SMTP → Mailpit local.
 - **Mercado Pago** — checkout para compra de créditos (productora → FastTick). Los webhooks deben recibirse y validarse en una Edge Function. Para cobro de entradas (comprador → productora), ver sección 3.6; queda para el final.
 - **Supabase Storage** — bucket público `event-flyers` para flyers (necesario para las vistas previas, sección 3.7); cualquier otro archivo privado va en buckets privados con políticas.
 - **Netlify** — hosting del frontend + **Netlify Edge Functions** para las meta tags de `/e/:slug` (sección 3.7). Configurar el fallback de SPA (`/* /index.html 200`).
