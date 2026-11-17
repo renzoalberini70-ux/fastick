@@ -1,0 +1,6 @@
+# Cloudflare Pages (frontend + función de vista previa en functions/e/[slug].ts).
+# Las variables VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY se cargan en el panel de
+# Cloudflare (Settings → Variables), tanto para el build como para la función.
+name = "fasttick"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"

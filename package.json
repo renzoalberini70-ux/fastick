@@ -16,7 +16,9 @@
     "test:db": "supabase test db",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/types/database.ts"
+    "db:types": "supabase gen types typescript --local > src/types/database.ts",
+    "cf:dev": "pnpm build && wrangler pages dev --port 8788",
+    "cf:deploy": "pnpm build && wrangler pages deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -51,6 +53,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
-    "vitest": "^5.1.0"
-  }
+    "vitest": "^5.1.0",
+    "wrangler": "^4.162.0"
+  },
+  "packageManager": "pnpm@12.21.0"
 }

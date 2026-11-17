@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     // Unit tests. Los e2e (e2e/*.spec.ts) los corre Playwright.
-    include: ['src/**/*.test.{ts,tsx}', 'netlify/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'edge/**/*.test.ts'],
     environment: 'node',
   },
 })

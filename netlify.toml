@@ -1,9 +1,0 @@
-[build]
-  command = "pnpm build"
-  publish = "dist"
-
-# Fallback de SPA: todas las rutas las resuelve React Router.
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200

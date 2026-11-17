@@ -1,5 +1,5 @@
-// Lógica pura (sin dependencias de Netlify) para las meta tags Open Graph de /e/:slug.
-// La usa netlify/edge-functions/og-evento.ts y se testea con Vitest.
+// Lógica pura (sin dependencias del hosting) para las meta tags Open Graph de /e/:slug.
+// La usa functions/e/[slug].ts (Cloudflare Pages Function) y se testea con Vitest.
 
 export interface EventoOg {
   nombre: string

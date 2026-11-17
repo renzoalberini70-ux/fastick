@@ -6,7 +6,7 @@ El contexto completo del proyecto (reglas de negocio, modelo de datos y convenci
 
 ## Stack
 
-React + Vite + TypeScript · Tailwind + shadcn/ui · Supabase (Postgres, Auth, RLS, Storage, Edge Functions, pg_cron, Vault) · Mercado Pago · Resend · Netlify · Vitest + Playwright + pgTAP.
+React + Vite + TypeScript · Tailwind + shadcn/ui · Supabase (Postgres, Auth, RLS, Storage, Edge Functions, pg_cron, Vault) · Mercado Pago · Resend · Cloudflare Pages · Vitest + Playwright + pgTAP.
 
 ## Desarrollo local
 
@@ -77,4 +77,4 @@ pnpm db:types                     # regenera src/types/database.ts
    - `Site URL` y Redirect URLs con el dominio público.
    - Habilitar el proveedor Google, con credenciales de Google Cloud.
    - Confirmación de email activada.
-5. **Netlify:** variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. La Edge Function de vista previa también las usa.
+5. **Cloudflare Pages:** conectar el repo de GitHub (Workers & Pages → Create → Pages → Connect to Git). Build: `pnpm build`, salida: `dist`. Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (las usan el build y la función de vista previa). Probar local con `pnpm cf:dev`.

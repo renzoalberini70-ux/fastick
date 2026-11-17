@@ -100,13 +100,13 @@ Cada productora define cómo cobra sus propias entradas (Mercado Pago Connect / 
 
 Los links `/e/:slug` se comparten mucho por redes y mensajería. Como la app es una SPA de Vite, el `index.html` no trae las meta tags del evento y los crawlers de vista previa (que no ejecutan JavaScript) no verían ni el flyer ni el nombre.
 
-Solución: una **Edge Function del hosting** (`netlify/edge-functions/og-evento.ts`, ruta `/e/*`) que:
+Solución: una **Cloudflare Pages Function** (`functions/e/[slug].ts`, ruta `/e/:slug`; lógica pura y testeada en `edge/og.ts`) que:
 1. Toma el `slug` de la URL.
 2. Consulta a Supabase con la clave `anon` la vista pública `eventos_publicos` (solo eventos `PUBLICADO`, solo campos públicos: nombre, descripción corta, fecha, lugar, `imagen_url`).
 3. Inyecta en el `<head>` del `index.html` las meta tags `og:title`, `og:description`, `og:image`, `og:url`, `og:type=website` y `twitter:card=summary_large_image`.
 4. Devuelve el HTML con la SPA intacta (el usuario ve la app normal; el crawler ve las meta tags).
 5. Si el evento no existe o falla la consulta, devuelve el `index.html` sin modificar con meta tags genéricas de FastTick. Nunca debe romper la carga de la página.
-6. Cachea la respuesta unos minutos (`Cache-Control`) para no pegarle a Supabase en cada visita.
+6. Cachea unos minutos en Cloudflare la consulta a Supabase (`cf.cacheTtl`) para no pegarle en cada visita. El HTML no se cachea, porque cada deploy cambia los archivos de la SPA.
 
 Los flyers se guardan en un bucket **público** de Supabase Storage (`event-flyers`) para que `og:image` sea una URL absoluta accesible por los crawlers. Recomendado: guardar los flyers redimensionados a ~1200×630 o similar, en JPG/WebP liviano.
 
@@ -194,7 +194,7 @@ Paquetes iniciales en ARS (100% editables desde el panel Superadmin, no hardcode
 - **Resend** — envío de emails transaccionales (entradas e invitaciones), invocado desde Edge Functions. Alternativa para demo: SMTP (por ejemplo Gmail con contraseña de aplicación, puerto 465) vía `SMTP_HOST/SMTP_USER/SMTP_PASS`. Orden de prioridad en `supabase/functions/_shared/email.ts`: Resend → SMTP → Mailpit local.
 - **Mercado Pago** — checkout para compra de créditos (productora → FastTick). Los webhooks deben recibirse y validarse en una Edge Function. Para cobro de entradas (comprador → productora), ver sección 3.6; queda para el final.
 - **Supabase Storage** — bucket público `event-flyers` para flyers (necesario para las vistas previas, sección 3.7); cualquier otro archivo privado va en buckets privados con políticas.
-- **Netlify** — hosting del frontend + **Netlify Edge Functions** para las meta tags de `/e/:slug` (sección 3.7). Configurar el fallback de SPA (`/* /index.html 200`).
+- **Cloudflare Pages** — hosting del frontend + **Pages Functions** para las meta tags de `/e/:slug` (sección 3.7). El fallback de SPA es automático (no hay `404.html`). Config en `wrangler.toml`; probar local con `pnpm cf:dev`. Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` cargadas en Cloudflare para el build y para la función.
 - **pnpm** — package manager.
 - **Vitest** (unit) + **Playwright** (e2e, especialmente el flujo de compra, reservas, autenticación y permisos).
 
@@ -234,10 +234,11 @@ fasttick/
 │   │   ├── mercado-pago-webhook/
 │   │   └── ...
 │   └── seed.sql                     # datos iniciales no sensibles, si corresponde
-├── netlify/
-│   └── edge-functions/
-│       └── og-evento.ts             # meta tags Open Graph para /e/:slug
-├── netlify.toml
+├── functions/
+│   └── e/[slug].ts                  # Cloudflare Pages Function: meta tags Open Graph para /e/:slug
+├── edge/
+│   └── og.ts                        # lógica pura de las meta tags (testeada con Vitest)
+├── wrangler.toml
 ├── .env.example
 ├── index.html
 ├── package.json
@@ -246,7 +247,7 @@ fasttick/
 └── README.md
 ```
 
-La estructura exacta puede evolucionar, pero debe respetar la separación entre frontend, migraciones SQL y funciones backend de Supabase. Las rutas `/e/:slug` son rutas del frontend; la Edge Function de Netlify solo agrega meta tags, no renderiza la página.
+La estructura exacta puede evolucionar, pero debe respetar la separación entre frontend, migraciones SQL y funciones backend de Supabase. Las rutas `/e/:slug` son rutas del frontend; la Pages Function de Cloudflare solo agrega meta tags, no renderiza la página.
 
 ## 8. Convenciones de desarrollo
 
@@ -279,7 +280,7 @@ La estructura exacta puede evolucionar, pero debe respetar la separación entre 
 4. Generación de QR + envío de email + página de "mis entradas" vía token.
 5. Sistema de créditos: paquetes, compra, descuento al vender, bloqueo sin créditos.
 6. Panel Superadmin (gestión de paquetes de crédito y productoras).
-7. Vista previa del link del evento (Netlify Edge Function + meta tags OG).
+7. Vista previa del link del evento (Cloudflare Pages Function + meta tags OG).
 8. Integración real de pago para compra de créditos (Mercado Pago).
 9. **Al final:** configuración de método de cobro por productora (Mercado Pago Connect / Stripe Connect) para que cada una cobre sus propias entradas.
 10. ~~Escaneo de QR en la puerta del evento~~ — implementado (rol `ESCANER`, ver sección 2.2).

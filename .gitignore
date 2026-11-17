@@ -25,3 +25,7 @@ coverage
 .idea
 .DS_Store
 *.log
+
+# cloudflare
+.wrangler
+.dev.vars
