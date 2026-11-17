@@ -10,7 +10,7 @@ export function EscanerLayout() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">
-          <Logo to="/escaner" sufijo="Escaneo" />
+          <Logo sufijo="Escaneo" />
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => void signOut()}>
             Salir
           </Button>

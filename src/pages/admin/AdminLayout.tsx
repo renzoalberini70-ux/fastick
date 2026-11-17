@@ -14,7 +14,7 @@ export function AdminLayout() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Logo to="/admin" sufijo="Superadmin" />
+          <Logo sufijo="Superadmin" />
           <nav className="flex gap-4">
             <NavLink to="/admin" end className={linkClass}>
               Resumen

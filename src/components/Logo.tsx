@@ -25,11 +25,12 @@ export function LogoMark({ className, title }: { className?: string; title?: str
   )
 }
 
-/** Logo horizontal: isotipo violeta + "FastTick" en Outfit. El tamaño sigue al font-size (`text-xl` por defecto). */
-export function Logo({ to = '/', className, sufijo }: { to?: string; className?: string; sufijo?: string }) {
+/** Logo horizontal: isotipo violeta + "FastTick" en Outfit. Siempre lleva al home. El tamaño sigue al font-size (`text-xl` por defecto). */
+export function Logo({ className, sufijo }: { className?: string; sufijo?: string }) {
   return (
     <Link
-      to={to}
+      to="/"
+      aria-label="FastTick, ir al inicio"
       className={cn('inline-flex items-center gap-[0.36em] font-heading text-xl font-extrabold tracking-[-0.035em]', className)}
     >
       {/* Proporción del sistema de marca: el trazo del isotipo mide 1.3 × la altura de mayúscula. */}
