@@ -64,7 +64,7 @@ pnpm db:types                     # regenera src/types/database.ts
 
 1. **Supabase:** crear el proyecto y correr `supabase link` y `supabase db push`. Después, `supabase functions deploy`.
 2. **Secretos de Edge Functions** (`supabase secrets set ...`):
-   - `SITE_URL`: dominio público, por ejemplo `https://fasttick.com`.
+   - `SITE_URL`: dominio público, `https://fastick.app`.
    - `PAGOS_MOCK=false` (**nunca** `true` en producción).
    - `RESEND_API_KEY`, `EMAIL_FROM` y `EMAIL_FROM_NAME`, con el dominio verificado en Resend.
    - `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET`: cuenta de FastTick, para la venta de créditos.

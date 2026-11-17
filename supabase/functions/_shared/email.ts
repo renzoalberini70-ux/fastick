@@ -22,7 +22,7 @@ export interface Email {
   attachments?: Adjunto[]
 }
 
-const FROM_EMAIL = Deno.env.get('EMAIL_FROM') || 'entradas@fasttick.com'
+const FROM_EMAIL = Deno.env.get('EMAIL_FROM') || 'entradas@fastick.app'
 const FROM_NAME = Deno.env.get('EMAIL_FROM_NAME') || 'FastTick'
 
 export async function enviarEmail(email: Email): Promise<boolean> {
