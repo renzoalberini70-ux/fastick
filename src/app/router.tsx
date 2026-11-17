@@ -5,6 +5,7 @@ import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { HomePage } from '@/pages/HomePage'
 import { InicioPorRol } from '@/pages/InicioPorRol'
+import { ErrorPage } from '@/pages/ErrorPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { CheckoutMockPage } from '@/pages/public/CheckoutMockPage'
 import { EntradasPage } from '@/pages/public/EntradasPage'
@@ -17,6 +18,8 @@ import { SinAccesoPage } from '@/pages/SinAccesoPage'
 export const router = createBrowserRouter([
   {
     hydrateFallbackElement: <PantallaCarga />,
+    // Errores de cualquier ruta (incluido un archivo de una versión vieja que ya no existe).
+    errorElement: <ErrorPage />,
     children: [
       { path: '/', element: <HomePage /> },
 
