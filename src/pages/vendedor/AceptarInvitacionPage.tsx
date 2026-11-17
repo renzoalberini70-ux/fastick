@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { PantallaCarga } from '@/components/PantallaCarga'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { aceptarInvitaciones, mensajeAceptacion } from '@/services/vendedor'
+import { aceptarInvitaciones, loginConGoogle, mensajeAceptacion } from '@/services/vendedor'
 import { AuthLayout } from '../auth/AuthLayout'
 
 /** Vuelta del login con Google: valida y acepta las invitaciones en la base. */
@@ -14,6 +14,7 @@ export function AceptarInvitacionPage() {
   const { session, profile, loading, refreshProfile, signOut } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [cambiando, setCambiando] = useState(false)
   const ejecutado = useRef(false)
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function AceptarInvitacionPage() {
       .catch(() => setError(mensajeAceptacion()))
   }, [loading, session, profile, refreshProfile, navigate])
 
-  if (!loading && !session) return <Navigate to="/vendedor/login" replace />
+  if (!loading && !session && !cambiando) return <Navigate to="/vendedor/login" replace />
   if (!error) return <PantallaCarga />
 
   return (
@@ -50,11 +51,19 @@ export function AceptarInvitacionPage() {
         <div className="flex gap-2">
           <Button
             variant="outline"
+            disabled={cambiando}
             onClick={() => {
-              void signOut().then(() => navigate('/vendedor/login', { replace: true }))
+              // Cierra esta sesión y abre directo el selector de cuentas de Google.
+              setCambiando(true)
+              void signOut()
+                .then(() => loginConGoogle())
+                .catch(() => {
+                  setCambiando(false)
+                  navigate('/login', { replace: true })
+                })
             }}
           >
-            Probar con otra cuenta
+            {cambiando ? 'Abriendo Google…' : 'Probar con otra cuenta'}
           </Button>
           <ButtonLink variant="ghost" to="/">
             Inicio

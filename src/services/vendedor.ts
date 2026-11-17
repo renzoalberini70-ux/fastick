@@ -16,7 +16,12 @@ export type MotivoAceptacion =
 export async function loginConGoogle(): Promise<void> {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/vendedor/aceptar` },
+    options: {
+      redirectTo: `${window.location.origin}/vendedor/aceptar`,
+      // Siempre mostrar el selector de cuentas: si no, Google reusa la última cuenta
+      // y no hay forma de entrar con otra (por ejemplo, después de "Probar con otra cuenta").
+      queryParams: { prompt: 'select_account' },
+    },
   })
   if (error) throw error
 }
