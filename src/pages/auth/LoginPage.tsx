@@ -8,7 +8,10 @@ import { Label } from '@/components/ui/label'
 import { mensajeError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { rutaInicial } from '@/app/rutas'
+import { loginConGoogle } from '@/services/vendedor'
 import { AuthLayout } from './AuthLayout'
+import { BotonGoogle, SeparadorAuth } from './BotonGoogle'
+import { BOTON_AUTH, CAMPO_AUTH } from './estilos'
 
 export function LoginPage() {
   const { session, profile, loading } = useAuth()
@@ -37,12 +40,35 @@ export function LoginPage() {
     navigate('/inicio', { replace: true })
   }
 
+  async function onGoogle() {
+    setError(null)
+    try {
+      await loginConGoogle()
+    } catch (err) {
+      setError(mensajeError(err))
+    }
+  }
+
   return (
-    <AuthLayout titulo="Ingresar" descripcion="Panel de productoras">
+    <AuthLayout titulo="Iniciá sesión" descripcion="Entrá para gestionar tus eventos y tus ventas." accion={{ to: '/registro', label: 'Crear cuenta' }}>
+      <BotonGoogle onClick={() => void onGoogle()} />
+      <p className="mt-2 text-center text-xs text-white/45">Para vendedores y personal de escaneo invitados.</p>
+
+      <SeparadorAuth texto="o con tu email" />
+
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="Ej: vos@gmail.com"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={CAMPO_AUTH}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Contraseña</Label>
@@ -53,6 +79,7 @@ export function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className={CAMPO_AUTH}
           />
         </div>
         {error && (
@@ -60,22 +87,17 @@ export function LoginPage() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <Button type="submit" className="w-full" disabled={enviando}>
+        <Button type="submit" className={BOTON_AUTH} disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          ¿No tenés cuenta?{' '}
-          <Link to="/registro" className="font-medium text-foreground underline underline-offset-4">
-            Registrá tu productora
-          </Link>
-        </p>
-        <p className="text-center text-sm text-muted-foreground">
-          ¿Sos vendedor?{' '}
-          <Link to="/vendedor/login" className="font-medium text-foreground underline underline-offset-4">
-            Ingresá con Google
-          </Link>
-        </p>
       </form>
+
+      <p className="mt-8 text-center text-sm text-white/55">
+        ¿Producís eventos y no tenés cuenta?{' '}
+        <Link to="/registro" className="font-medium text-white underline underline-offset-4">
+          Registrá tu productora
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

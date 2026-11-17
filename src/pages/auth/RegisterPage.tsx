@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { mensajeError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout } from './AuthLayout'
+import { BOTON_AUTH, CAMPO_AUTH } from './estilos'
 
 export function RegisterPage() {
   const { session } = useAuth()
@@ -47,7 +48,7 @@ export function RegisterPage() {
   if (revisarEmail) {
     return (
       <AuthLayout titulo="Revisá tu email">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-white/55">
           Te mandamos un link a <strong className="text-foreground">{email}</strong> para confirmar tu cuenta.
         </p>
       </AuthLayout>
@@ -55,20 +56,21 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout titulo="Registrá tu productora" descripcion="Creá eventos y vendé entradas con QR en minutos.">
+    <AuthLayout titulo="Creá tu cuenta" descripcion="Registrá tu productora y empezá a vender entradas con QR." accion={{ to: '/login', label: 'Iniciar sesión' }}>
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="nombre">Nombre de la productora</Label>
-          <Input id="nombre" required maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <Input id="nombre" className={CAMPO_AUTH} placeholder="Ej: Noches del Sur" required maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input id="email" className={CAMPO_AUTH} placeholder="Ej: vos@gmail.com" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Contraseña</Label>
           <Input
             id="password"
+            className={CAMPO_AUTH}
             type="password"
             autoComplete="new-password"
             required
@@ -81,6 +83,7 @@ export function RegisterPage() {
           <Label htmlFor="password2">Repetí la contraseña</Label>
           <Input
             id="password2"
+            className={CAMPO_AUTH}
             type="password"
             autoComplete="new-password"
             required
@@ -93,12 +96,12 @@ export function RegisterPage() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <Button type="submit" className="w-full" disabled={enviando}>
+        <Button type="submit" className={BOTON_AUTH} disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-white/55">
           ¿Ya tenés cuenta?{' '}
-          <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
+          <Link to="/login" className="font-medium text-white underline underline-offset-4">
             Ingresá
           </Link>
         </p>
