@@ -11,7 +11,7 @@ import { AuthLayout } from '../auth/AuthLayout'
 
 /** Vuelta del login con Google: valida y acepta las invitaciones en la base. */
 export function AceptarInvitacionPage() {
-  const { session, loading, refreshProfile, signOut } = useAuth()
+  const { session, profile, loading, refreshProfile, signOut } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
   const ejecutado = useRef(false)
@@ -19,6 +19,12 @@ export function AceptarInvitacionPage() {
   useEffect(() => {
     if (loading || !session || ejecutado.current) return
     ejecutado.current = true
+    // Productora o superadmin que entró con Google usando su mismo email (Supabase vincula
+    // la identidad verificada a su cuenta): va a su panel. Nunca recibe permisos de vendedor.
+    if (profile && (profile.rol === 'PRODUCTORA' || profile.rol === 'SUPERADMIN')) {
+      navigate(rutaInicial(profile.rol), { replace: true })
+      return
+    }
     aceptarInvitaciones()
       .then(async (res) => {
         if (!res.ok) {
@@ -29,7 +35,7 @@ export function AceptarInvitacionPage() {
         navigate(res.rol ? rutaInicial(res.rol) : '/inicio', { replace: true })
       })
       .catch(() => setError(mensajeAceptacion()))
-  }, [loading, session, refreshProfile, navigate])
+  }, [loading, session, profile, refreshProfile, navigate])
 
   if (!loading && !session) return <Navigate to="/vendedor/login" replace />
   if (!error) return <PantallaCarga />
