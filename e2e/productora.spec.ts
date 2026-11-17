@@ -61,5 +61,5 @@ test('productora: registro, evento, tandas, publicación y activación manual', 
 
   // Listado
   await page.getByRole('link', { name: 'Eventos' }).click()
-  await expect(page.getByRole('row', { name: /Fiesta de Prueba/ }).getByText('2da tanda')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Fiesta de Prueba/ }).getByText('2da tanda')).toBeVisible()
 })

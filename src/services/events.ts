@@ -4,12 +4,13 @@ import type { Evento, Tanda } from '@/types'
 
 export type EventoConTandas = Evento & { price_tiers: Tanda[] }
 
+/** Eventos de la productora, del más reciente al más antiguo (por fecha de creación). */
 export async function listarMisEventos(productoraId: string): Promise<EventoConTandas[]> {
   const { data, error } = await supabase
     .from('events')
     .select('*, price_tiers(*)')
     .eq('productora_id', productoraId)
-    .order('fecha', { ascending: true })
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
