@@ -21,6 +21,10 @@ export function mensajeError(error: unknown): string {
   if (msg === 'Invalid login credentials') return 'Email o contraseña incorrectos.'
   if (msg.includes('User already registered')) return 'Ya existe una cuenta con ese email.'
   if (msg.includes('Password should be')) return 'La contraseña debe tener al menos 8 caracteres.'
+  if (msg.includes('should be different from the old password')) return 'La contraseña nueva tiene que ser distinta de la anterior.'
+  if (e.code === 'over_email_send_rate_limit' || msg.toLowerCase().includes('rate limit')) {
+    return 'Mandamos demasiados emails en poco tiempo. Esperá unos minutos y probá de nuevo.'
+  }
   if (msg.includes('Failed to fetch')) return 'No pudimos conectarnos. Revisá tu conexión e intentá de nuevo.'
   return msg || 'Ocurrió un error inesperado.'
 }

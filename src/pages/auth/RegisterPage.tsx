@@ -99,6 +99,17 @@ export function RegisterPage() {
         <Button type="submit" className={BOTON_AUTH} disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </Button>
+        <p className="text-center text-xs text-white/45">
+          Al crear tu cuenta aceptás los{' '}
+          <Link to="/terminos" className="underline underline-offset-4 hover:text-white">
+            términos y condiciones
+          </Link>{' '}
+          y la{' '}
+          <Link to="/privacidad" className="underline underline-offset-4 hover:text-white">
+            política de privacidad
+          </Link>
+          .
+        </p>
         <p className="text-center text-sm text-white/55">
           ¿Ya tenés cuenta?{' '}
           <Link to="/login" className="font-medium text-white underline underline-offset-4">

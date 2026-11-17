@@ -14,6 +14,9 @@ export function PublicFooter() {
           <a href="/#organizadores" className="transition-colors hover:text-foreground">
             Para productoras
           </a>
+          <Link to="/terminos" className="transition-colors hover:text-foreground">
+            Términos
+          </Link>
           <Link to="/privacidad" className="transition-colors hover:text-foreground">
             Privacidad
           </Link>

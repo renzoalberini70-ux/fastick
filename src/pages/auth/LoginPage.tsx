@@ -71,7 +71,12 @@ export function LoginPage() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Contraseña</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Contraseña</Label>
+            <Link to="/recuperar" className="text-sm text-white/55 transition-colors hover:text-white">
+              ¿Te la olvidaste?
+            </Link>
+          </div>
           <Input
             id="password"
             type="password"

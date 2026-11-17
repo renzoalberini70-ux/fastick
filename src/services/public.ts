@@ -24,9 +24,9 @@ export async function obtenerEventoPublico(slug: string): Promise<EventoPublicoD
 }
 
 /** Reserva stock + créditos y devuelve la URL de pago (Edge Function crear-orden). */
-export async function crearOrden(slug: string, cantidad: number, email: string): Promise<ResultadoOrden> {
+export async function crearOrden(slug: string, cantidad: number, email: string, captcha?: string): Promise<ResultadoOrden> {
   const { data, error } = await supabase.functions.invoke<ResultadoOrden>('crear-orden', {
-    body: { slug, cantidad, email },
+    body: { slug, cantidad, email, captcha },
   })
   if (error || !data) return { ok: false, motivo: 'ERROR_INTERNO' }
   return data

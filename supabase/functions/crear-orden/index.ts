@@ -9,13 +9,21 @@
 import { comisionFastTick, tokenMercadoPagoProductora } from '../_shared/cobro.ts'
 import { json, leerJson, preflight, siteUrl } from '../_shared/http.ts'
 import { crearPreferencia } from '../_shared/mercadopago.ts'
+import { captchaValido, dentroDelLimite, ipCliente } from '../_shared/proteccion.ts'
 import { adminClient } from '../_shared/supabase.ts'
 
 interface Body {
   slug?: string
   cantidad?: number
   email?: string
+  /** Token de Cloudflare Turnstile (solo si el captcha está configurado). */
+  captcha?: string
 }
+
+// Límites anti-acaparamiento (por ventana de 10 minutos).
+const VENTANA_SEGUNDOS = 600
+const MAX_POR_IP = Number(Deno.env.get('LIMITE_COMPRAS_POR_IP') ?? 12)
+const MAX_POR_EMAIL = Number(Deno.env.get('LIMITE_COMPRAS_POR_EMAIL') ?? 6)
 
 interface OrdenCreada {
   ok: boolean
@@ -37,29 +45,48 @@ Deno.serve(async (req) => {
 
   const admin = adminClient()
   const mock = Deno.env.get('PAGOS_MOCK') === 'true'
+  const ip = ipCliente(req)
+  const email = body.email.trim().toLowerCase()
+
+  // Anti-bots: captcha (si está configurado) y límite de pedidos por IP y por email.
+  if (!(await captchaValido(body.captcha, ip))) return json({ ok: false, motivo: 'CAPTCHA_INVALIDO' })
+  const permitido = await dentroDelLimite(admin, [
+    ...(ip ? [{ clave: `ip:${ip}`, max: MAX_POR_IP, ventanaSegundos: VENTANA_SEGUNDOS }] : []),
+    { clave: `email:${email}`, max: MAX_POR_EMAIL, ventanaSegundos: VENTANA_SEGUNDOS },
+  ])
+  if (!permitido) return json({ ok: false, motivo: 'DEMASIADOS_INTENTOS' })
+
+  const { data: ev } = await admin
+    .from('events')
+    .select('id, productora_id, nombre')
+    .eq('slug', body.slug)
+    .eq('estado', 'PUBLICADO')
+    .maybeSingle()
+  if (!ev) return json({ ok: false, motivo: 'EVENTO_NO_DISPONIBLE' })
 
   // Sin método de cobro conectado no reservamos nada.
-  let productoraId: string | null = null
+  const productoraId: string = ev.productora_id
+  const nombreEvento: string = ev.nombre
   let tokenVendedor: string | null = null
-  let nombreEvento = 'Entradas'
   if (!mock) {
-    const { data: ev } = await admin
-      .from('events')
-      .select('productora_id, nombre')
-      .eq('slug', body.slug)
-      .eq('estado', 'PUBLICADO')
-      .maybeSingle()
-    if (!ev) return json({ ok: false, motivo: 'EVENTO_NO_DISPONIBLE' })
-    productoraId = ev.productora_id
-    nombreEvento = ev.nombre
     tokenVendedor = await tokenMercadoPagoProductora(admin, ev.productora_id)
     if (!tokenVendedor) return json({ ok: false, motivo: 'COBRO_NO_CONFIGURADO' })
   }
 
+  // Una sola reserva activa por email y evento: si vuelve a intentar, se libera la anterior
+  // (si igual paga la vieja, el webhook la trata como pago tardío).
+  await admin
+    .from('orders')
+    .update({ estado_pago: 'EXPIRADO' })
+    .eq('event_id', ev.id)
+    .eq('email', email)
+    .eq('canal', 'ONLINE')
+    .eq('estado_pago', 'PENDIENTE')
+
   const { data, error } = await admin.rpc('crear_orden', {
     p_slug: body.slug,
     p_cantidad: body.cantidad,
-    p_email: body.email,
+    p_email: email,
   })
   if (error) {
     console.error('crear_orden', error)
@@ -82,11 +109,11 @@ Deno.serve(async (req) => {
         monto,
         externalReference: `orden:${orden.order_id}`,
         backUrls: { success: volver, failure: volver, pending: volver },
-        email: body.email,
+        email,
       },
       {
         accessToken: tokenVendedor!,
-        productoraId: productoraId!,
+        productoraId,
         comision: comisionFastTick(monto),
         expiraAt: orden.reservada_hasta,
       },

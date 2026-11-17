@@ -1,7 +1,7 @@
 -- Tests de reglas de negocio críticas (pgTAP). Correr con: pnpm exec supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(29);
 
 -- ---------------------------------------------------------------------------
 -- Datos
@@ -59,6 +59,10 @@ select throws_ok($$select public.confirmar_orden_pagada(gen_random_uuid(), 'x')$
 -- Compra online con reserva
 -- ---------------------------------------------------------------------------
 select is(public.obtener_evento_publico('evento-pgtap') ->> 'disponible', '3', 'disponible = min(stock 3, créditos 5)');
+select throws_ok($$select public.crear_orden('evento-pgtap', 1, 'a@b.com')$$, '42501', null, 'anon no puede reservar salteando la Edge Function');
+reset role;
+-- crear_orden solo la llama la Edge Function crear-orden (service_role).
+set local role service_role;
 select is(public.crear_orden('evento-pgtap', 4, 'a@b.com') ->> 'motivo', 'SIN_DISPONIBILIDAD', 'no se reserva más que el stock');
 select is(public.crear_orden('evento-pgtap', 1, 'no-email') ->> 'motivo', 'EMAIL_INVALIDO', 'valida el email');
 select is(public.crear_orden('evento-pgtap', 2, 'Comprador@B.com') ->> 'ok', 'true', 'reserva 2 entradas');
@@ -81,12 +85,12 @@ select is((select credit_balance from public.profiles where id = '10000000-0000-
   'se descuentan 2 créditos');
 
 -- Pago tardío sin stock → REEMBOLSO_PENDIENTE
-set local role anon;
+set local role service_role;
 select public.crear_orden('evento-pgtap', 1, 'tarde@b.com');
 reset role;
 update public.orders set reservada_hasta = now() - interval '1 minute' where email = 'tarde@b.com';
 select private.expirar_reservas();
-set local role anon;
+set local role service_role;
 select public.crear_orden('evento-pgtap', 1, 'otro@b.com');
 reset role;
 set local role service_role;
@@ -107,6 +111,15 @@ select is(public.crear_venta_manual('20000000-0000-0000-0000-000000000001', 5, '
   'venta manual bloqueada sin créditos suficientes');
 select is(public.crear_venta_manual('20000000-0000-0000-0000-000000000001', 1, 'x@y.com') ->> 'ok', 'true',
   'venta manual con stock y créditos');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Límite de intentos de compra
+-- ---------------------------------------------------------------------------
+set local role service_role;
+select public.registrar_intento_compra('ip:test', 2, 600);
+select is(public.registrar_intento_compra('ip:test', 2, 600), true, 'el segundo intento pasa');
+select is(public.registrar_intento_compra('ip:test', 2, 600), false, 'el tercer intento en la ventana se rechaza');
 reset role;
 
 select * from finish();

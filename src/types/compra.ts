@@ -28,6 +28,8 @@ export type MotivoRechazo =
   | 'SIN_PERMISO'
   | 'NO_AUTENTICADO'
   | 'ERROR_INTERNO'
+  | 'DEMASIADOS_INTENTOS'
+  | 'CAPTCHA_INVALIDO'
 
 export type ResultadoOrden =
   | { ok: true; order_id: string; access_token: string; monto_total: number; reservada_hasta?: string; checkout_url?: string }
@@ -62,6 +64,10 @@ export function mensajeRechazo(motivo: MotivoRechazo, extra?: { disponible?: num
       return 'La productora todavía no configuró el cobro. Probá más tarde.'
     case 'SIN_PERMISO':
       return 'No tenés permiso para vender en este evento.'
+    case 'DEMASIADOS_INTENTOS':
+      return 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.'
+    case 'CAPTCHA_INVALIDO':
+      return 'No pudimos verificar que no seas un robot. Recargá la página y probá de nuevo.'
     case 'NO_AUTENTICADO':
       return 'Tu sesión venció. Volvé a ingresar.'
     default:

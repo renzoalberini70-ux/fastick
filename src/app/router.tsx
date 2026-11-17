@@ -26,7 +26,10 @@ export const router = createBrowserRouter([
       { path: '/entradas/:token', element: <EntradasPage /> },
 
       { path: '/privacidad', lazy: async () => ({ Component: (await import('@/pages/PrivacidadPage')).PrivacidadPage }) },
+      { path: '/terminos', lazy: async () => ({ Component: (await import('@/pages/TerminosPage')).TerminosPage }) },
       { path: '/login', element: <LoginPage /> },
+      { path: '/recuperar', lazy: async () => ({ Component: (await import('@/pages/auth/RecuperarPage')).RecuperarPage }) },
+      { path: '/restablecer', lazy: async () => ({ Component: (await import('@/pages/auth/RestablecerPage')).RestablecerPage }) },
       { path: '/registro', element: <RegisterPage /> },
       { path: '/inicio', element: <InicioPorRol /> },
       { path: '/sin-acceso', element: <SinAccesoPage /> },

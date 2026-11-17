@@ -5,6 +5,7 @@ import { ArrowUpRight, BadgeCheck, MapPin, Minus, Plus, Share } from 'lucide-rea
 import { toast } from 'sonner'
 import { PantallaCarga } from '@/components/PantallaCarga'
 import { Reveal } from '@/components/motion/Reveal'
+import { Turnstile } from '@/components/Turnstile'
 import { EventoCard, FlyerPlaceholder } from '@/components/public/EventoCard'
 import { PublicFooter } from '@/components/public/PublicFooter'
 import { PublicHeader } from '@/components/public/PublicHeader'
@@ -12,6 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TURNSTILE_SITE_KEY } from '@/lib/captcha'
 import { mosaicoFecha } from '@/lib/fechas'
 import { formatARS, formatFecha } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -238,6 +240,8 @@ function FormularioCompra({
   const [email2, setEmail2] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [reinicioCaptcha, setReinicioCaptcha] = useState(0)
 
   const max = disponible
   const cant = Math.min(cantidad, max)
@@ -248,11 +252,14 @@ function FormularioCompra({
     setError(null)
     if (!EMAIL_REGEX.test(email.trim())) return setError('Revisá el email: no parece válido.')
     if (emailsDistintos) return setError('Los emails no coinciden.')
+    if (TURNSTILE_SITE_KEY && !captcha) return setError('Esperá a que se complete la verificación de seguridad.')
 
     setEnviando(true)
-    const res = await crearOrden(slug, cant, email.trim())
+    const res = await crearOrden(slug, cant, email.trim(), captcha ?? undefined)
     if (!res.ok) {
       setEnviando(false)
+      // Cada token del captcha sirve una sola vez.
+      setReinicioCaptcha((n) => n + 1)
       setError(mensajeRechazo(res.motivo, res))
       if (res.disponible !== undefined) {
         setCantidad(Math.max(1, res.disponible))
@@ -337,6 +344,8 @@ function FormularioCompra({
         <p className="text-xs text-muted-foreground">Te mandamos las entradas a este email.</p>
       </div>
 
+      <Turnstile onToken={setCaptcha} reinicio={reinicioCaptcha} />
+
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
@@ -350,6 +359,13 @@ function FormularioCompra({
       >
         {enviando ? 'Reservando…' : `Comprar ${cant} ${cant === 1 ? 'entrada' : 'entradas'} · ${formatARS(precio * cant)}`}
       </button>
+      <p className="text-center text-xs text-muted-foreground">
+        Al comprar aceptás los{' '}
+        <a href="/terminos" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
+          términos y condiciones
+        </a>
+        .
+      </p>
     </form>
   )
 }

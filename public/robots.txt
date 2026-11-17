@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+# Paneles privados y links personales: no indexar.
+Disallow: /panel
+Disallow: /admin
+Disallow: /vendedor
+Disallow: /escaner
+Disallow: /escanear
+Disallow: /checkout
+Disallow: /entradas
+Disallow: /restablecer
+
+Sitemap: https://fastick.pages.dev/sitemap.xml
