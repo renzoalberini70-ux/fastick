@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { CheckCircle2, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
+import { AvisoPlataAlInstante } from '@/components/AvisoPlataAlInstante'
 import { PantallaCarga } from '@/components/PantallaCarga'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -105,6 +106,8 @@ export function CobroPage() {
           )}
         </CardContent>
       </Card>
+
+      {conectado && <AvisoPlataAlInstante cuentaMp={cobro.mp_user_id ?? 'cuenta'} />}
 
       <ul className="space-y-2 text-sm text-muted-foreground">
         <li className="flex gap-2">

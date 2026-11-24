@@ -106,6 +106,7 @@ Cada productora define cómo cobra sus propias entradas (Mercado Pago Connect / 
 - `crear-orden` verifica que la productora tenga cuenta conectada **antes** de reservar, crea la preferencia con el token de la productora (el dinero va directo a ella), `external_reference = orden:<id>`, vencimiento = `reservada_hasta` y `notification_url` con `?productora=<id>`. Si falla la preferencia, la orden pasa a `EXPIRADO` en el acto.
 - `mercado-pago-webhook` consulta el pago con el token de esa productora y verifica que la orden sea de un evento suyo y que el monto alcance, antes de llamar a `confirmar_orden_pagada`.
 - El token se renueva con el `refresh_token` cuando faltan menos de 7 días para que venza.
+- El plazo en que MP libera la plata (al instante / 10 / 18 / 35 días) es configuración de la cuenta de cada productora: no se puede fijar desde la integración. Al conectar, `/panel/cobro` muestra `AvisoPlataAlInstante` con los pasos para elegir "Al instante" (se oculta con "Ya lo configuré", guardado en el navegador).
 - Comisión de FastTick por venta: `marketplace_fee` según el secreto `MP_COMISION_PORCENTAJE` (default 0, ver §10).
 
 **Desarrollo (mock):** con el secreto `PAGOS_MOCK=true`, la Edge Function `crear-orden` devuelve un checkout interno (`/checkout/:token`) y la Edge Function `mock-pagar` simula el webhook llamando a la misma lógica de confirmación (`confirmarPago` en `supabase/functions/_shared/entradas.ts` → RPC `confirmar_orden_pagada`). **`PAGOS_MOCK` nunca debe estar en `true` en producción.**
