@@ -1,3 +1,4 @@
+import { entrarConGoogle } from '@/lib/googleLogin'
 import { supabase } from '@/lib/supabase'
 
 // Alta de productora con Google: Google autentica, y la RPC registrar_productora_google
@@ -15,14 +16,7 @@ export type ResultadoRegistroGoogle = { ok: boolean; motivo?: MotivoRegistroGoog
 
 /** Abre Google y vuelve a /registro/google, donde se pide el nombre de la productora. */
 export async function registrarseConGoogle(): Promise<void> {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${window.location.origin}/registro/google`,
-      queryParams: { prompt: 'select_account' },
-    },
-  })
-  if (error) throw error
+  await entrarConGoogle('/registro/google')
 }
 
 export async function registrarProductoraGoogle(nombre: string): Promise<ResultadoRegistroGoogle> {

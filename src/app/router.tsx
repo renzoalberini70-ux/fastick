@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
       { path: '/privacidad', lazy: async () => ({ Component: (await import('@/pages/PrivacidadPage')).PrivacidadPage }) },
       { path: '/terminos', lazy: async () => ({ Component: (await import('@/pages/TerminosPage')).TerminosPage }) },
       { path: '/login', element: <LoginPage /> },
+      { path: '/auth/google', lazy: async () => ({ Component: (await import('@/pages/auth/GoogleVueltaPage')).GoogleVueltaPage }) },
       { path: '/recuperar', lazy: async () => ({ Component: (await import('@/pages/auth/RecuperarPage')).RecuperarPage }) },
       { path: '/restablecer', lazy: async () => ({ Component: (await import('@/pages/auth/RestablecerPage')).RestablecerPage }) },
       { path: '/registro', element: <RegisterPage /> },

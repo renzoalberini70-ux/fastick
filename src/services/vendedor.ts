@@ -1,3 +1,4 @@
+import { entrarConGoogle } from '@/lib/googleLogin'
 import { supabase } from '@/lib/supabase'
 import { conFlyerAccesible } from '@/lib/urlLocal'
 import type { EventoConTandas } from '@/services/events'
@@ -13,17 +14,9 @@ export type MotivoAceptacion =
   | 'SIN_INVITACION'
   | 'SOLO_ESCANEO'
 
+/** Login con Google (siempre con selector de cuentas) y vuelta a /vendedor/aceptar. */
 export async function loginConGoogle(): Promise<void> {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${window.location.origin}/vendedor/aceptar`,
-      // Siempre mostrar el selector de cuentas: si no, Google reusa la última cuenta
-      // y no hay forma de entrar con otra (por ejemplo, después de "Probar con otra cuenta").
-      queryParams: { prompt: 'select_account' },
-    },
-  })
-  if (error) throw error
+  await entrarConGoogle('/vendedor/aceptar')
 }
 
 export type ResultadoAceptacion = { ok: boolean; motivo?: MotivoAceptacion; aceptadas?: number; rol?: Rol }
