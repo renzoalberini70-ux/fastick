@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useAuth } from '@/app/auth-context'
 import { CheckCircle2, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
 import { AvisoPlataAlInstante } from '@/components/AvisoPlataAlInstante'
@@ -22,6 +23,8 @@ const RESULTADOS: Record<string, { texto: string; error: boolean }> = {
 
 export function CobroPage() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { signOut } = useAuth()
   const [params, setParams] = useSearchParams()
   const [conectando, setConectando] = useState(false)
   const { data: cobro, isPending } = useQuery({ queryKey: ['cobro'], queryFn: obtenerEstadoCobro })
@@ -35,10 +38,19 @@ export function CobroPage() {
       return
     }
     setConectando(false)
+    if (res.motivo === 'NO_AUTENTICADO') {
+      // La sesión ya no vale en el servidor (por ejemplo, se cerró en otro dispositivo): volver a entrar.
+      toast.error('Tu sesión venció. Volvé a iniciar sesión para conectar Mercado Pago.')
+      await signOut().catch(() => undefined)
+      navigate('/login', { replace: true, state: { from: '/panel/cobro' } })
+      return
+    }
     toast.error(
       res.motivo === 'OAUTH_NO_CONFIGURADO'
         ? 'La conexión con Mercado Pago todavía no está habilitada en FastTick.'
-        : 'No pudimos iniciar la conexión. Intentá de nuevo.',
+        : res.motivo === 'SIN_PERMISO'
+          ? 'Solo una cuenta de productora activa puede conectar Mercado Pago.'
+          : 'No pudimos iniciar la conexión. Intentá de nuevo.',
     )
   }
 

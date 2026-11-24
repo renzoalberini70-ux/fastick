@@ -41,7 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await queryClient.invalidateQueries({ queryKey: ['paneles'] })
     },
     signOut: async () => {
-      await supabase.auth.signOut()
+      // Solo este dispositivo: con el default ("global") salir en el celular de la puerta
+      // dejaba sin sesión a la misma cuenta en la compu, con errores 401 en las funciones.
+      await supabase.auth.signOut({ scope: 'local' })
       queryClient.clear()
     },
   }

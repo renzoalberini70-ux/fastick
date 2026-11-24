@@ -24,7 +24,8 @@ export async function conectarMercadoPago(): Promise<{ ok: boolean; url?: string
   })
   if (error) {
     const status = (error as { context?: Response }).context?.status
-    return { ok: false, motivo: status === 501 ? 'OAUTH_NO_CONFIGURADO' : 'ERROR' }
+    const motivo = status === 501 ? 'OAUTH_NO_CONFIGURADO' : status === 401 ? 'NO_AUTENTICADO' : status === 403 ? 'SIN_PERMISO' : 'ERROR'
+    return { ok: false, motivo }
   }
   return data ?? { ok: false }
 }
