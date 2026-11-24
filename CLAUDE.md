@@ -61,7 +61,7 @@ Es normal que la misma persona tenga su productora y a la vez venda o escanee pa
 
 ### 3.1 Alta de productora
 
-Formulario simple: nombre de productora, email y contraseña. La cuenta se crea con Supabase Auth y se genera su perfil asociado en `public.profiles`, con rol `PRODUCTORA` y 0 créditos hasta que compre. La asignación del rol debe realizarse en una operación confiable (por ejemplo, trigger controlado o Edge Function), nunca permitiendo que el cliente elija elevar sus permisos.
+Formulario simple: nombre de productora, email y contraseña. La cuenta se crea con Supabase Auth y se genera su perfil asociado en `public.profiles`, con rol `PRODUCTORA` y 0 créditos hasta que compre (no hay créditos de regalo automáticos, para no incentivar cuentas falsas; las bonificaciones las da el superadmin a mano). La asignación del rol debe realizarse en una operación confiable (por ejemplo, trigger controlado o Edge Function), nunca permitiendo que el cliente elija elevar sus permisos.
 
 **Con Google:** `/registro` también tiene "Registrarme con Google". La vuelta del OAuth es `/registro/google`, que pide el nombre de la productora y llama a la RPC `public.registrar_productora_google(p_nombre)`: exige proveedor `google` y email verificado, crea el perfil `PRODUCTORA` con 0 créditos, es idempotente si ya es productora, convierte a `PRODUCTORA` una cuenta `VENDEDOR`/`ESCANER` (sección 2.3) y devuelve `ROL_INCOMPATIBLE` para superadmin o si el email es de otra cuenta. Una productora de Google después inicia sesión con el botón de Google de `/login` (pasa por `/vendedor/aceptar` → `/elegir`). Si alguien entra con Google sin perfil ni invitaciones, `/vendedor/aceptar` le ofrece registrar su productora con esa cuenta.
 
@@ -95,7 +95,7 @@ La productora entra a su panel, ve los paquetes de crédito disponibles (ver tab
 
 ### 3.5 Panel Superadmin
 
-CRUD de paquetes de crédito (cantidad y precio por crédito, 100% editable), listado de productoras con su saldo de créditos y ventas, activar/desactivar productoras y ver métricas globales. Todas las operaciones administrativas deben validarse en el backend y respetar RLS.
+CRUD de paquetes de crédito (cantidad y precio por crédito, 100% editable), **dar o quitar créditos a una productora** (RPC `admin_ajustar_creditos`, con motivo obligatorio; cada ajuste queda en `private.ajustes_creditos` con quién, cuánto y cuándo, y se ve en el panel; el saldo nunca queda negativo), listado de productoras con su saldo de créditos y ventas, activar/desactivar productoras y ver métricas globales. Todas las operaciones administrativas deben validarse en el backend y respetar RLS.
 
 ### 3.6 Panel de configuración de cobro (productora)
 

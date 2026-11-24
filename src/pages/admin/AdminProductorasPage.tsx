@@ -10,10 +10,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { mensajeError } from '@/lib/errors'
 import { formatARS, formatFechaCorta, formatNumero } from '@/lib/format'
 import { listarProductoras, setProductoraActiva, type ProductoraAdmin } from '@/services/admin'
+import { AjusteCreditosDialog } from './AjusteCreditosDialog'
 
 export function AdminProductorasPage() {
   const queryClient = useQueryClient()
   const [filtro, setFiltro] = useState('')
+  const [ajustando, setAjustando] = useState<ProductoraAdmin | null>(null)
   const { data: productoras = [], isPending } = useQuery({ queryKey: ['admin-productoras'], queryFn: listarProductoras })
 
   async function onToggle(p: ProductoraAdmin) {
@@ -73,7 +75,10 @@ export function AdminProductorasPage() {
                 <TableCell className="text-right tabular-nums">{formatNumero(p.entradas_vendidas)}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatARS(p.recaudado_online)}</TableCell>
                 <TableCell>{p.activo ? <Badge>Activa</Badge> : <Badge variant="destructive">Suspendida</Badge>}</TableCell>
-                <TableCell>
+                <TableCell className="space-x-1 whitespace-nowrap">
+                  <Button size="xs" variant="outline" onClick={() => setAjustando(p)}>
+                    Créditos
+                  </Button>
                   <Button size="xs" variant={p.activo ? 'outline' : 'default'} onClick={() => void onToggle(p)}>
                     {p.activo ? 'Suspender' : 'Reactivar'}
                   </Button>
@@ -83,6 +88,7 @@ export function AdminProductorasPage() {
           </TableBody>
         </Table>
       </Card>
+      <AjusteCreditosDialog productora={ajustando} onClose={() => setAjustando(null)} />
     </div>
   )
 }

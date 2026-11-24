@@ -291,6 +291,12 @@ isOneToOne: false
 "activar_tanda":
 { Args: { "p_tier_id": string }; Returns: undefined
                            },
+"admin_ajustar_creditos":
+{ Args: { "p_cantidad": number,"p_motivo": string,"p_productora_id": string }; Returns: Json
+                           },
+"admin_ajustes_creditos":
+{ Args: { "p_productora_id": string }; Returns: Json
+                           },
 "admin_listar_productoras":
 { Args: Record<PropertyKey, never>; Returns: {
               "activo": boolean,"created_at": string,"credit_balance": number,"creditos_comprados": number,"email": string,"entradas_vendidas": number,"eventos": number,"id": string,"nombre": string,"pagado_creditos": number,"recaudado_online": number
@@ -334,6 +340,9 @@ isOneToOne: false
 "iniciar_compra_creditos":
 { Args: { "p_package_id": string }; Returns: Json
                            },
+"mis_paneles":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "obtener_credenciales_cobro":
 { Args: { "p_productora_id": string }; Returns: Json
                            },
@@ -343,14 +352,14 @@ isOneToOne: false
 "obtener_evento_publico":
 { Args: { "p_slug": string }; Returns: Json
                            },
-"mis_paneles":
-{ Args: Record<PropertyKey, never>; Returns: Json
-                           },
 "obtener_invitacion":
 { Args: { "p_token": string }; Returns: Json
                            },
 "rechazar_compra_creditos":
 { Args: { "p_transaction_id": string }; Returns: undefined
+                           },
+"registrar_intento_compra":
+{ Args: { "p_clave": string,"p_max": number,"p_ventana_segundos": number }; Returns: boolean
                            },
 "registrar_productora_google":
 { Args: { "p_nombre": string }; Returns: Json
