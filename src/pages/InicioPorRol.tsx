@@ -13,5 +13,6 @@ export function InicioPorRol() {
     const viaGoogle = session.user.app_metadata.providers?.includes('google')
     return <Navigate to={viaGoogle ? '/vendedor/aceptar' : '/sin-acceso'} replace />
   }
-  return <Navigate to={rutaInicial(profile.rol)} replace />
+  // Superadmin directo a su panel; el resto elige si tiene más de uno (si tiene uno solo, /elegir redirige).
+  return <Navigate to={profile.rol === 'SUPERADMIN' ? rutaInicial(profile.rol) : '/elegir'} replace />
 }

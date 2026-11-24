@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { mensajeError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
+import { registrarseConGoogle } from '@/services/registro'
 import { AuthLayout } from './AuthLayout'
+import { BotonGoogle, SeparadorAuth } from './BotonGoogle'
 import { BOTON_AUTH, CAMPO_AUTH } from './estilos'
 
 export function RegisterPage() {
-  const { session } = useAuth()
+  const { session, profile, loading } = useAuth()
   const navigate = useNavigate()
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
@@ -21,7 +23,11 @@ export function RegisterPage() {
   const [enviando, setEnviando] = useState(false)
   const [revisarEmail, setRevisarEmail] = useState(false)
 
-  if (session) return <Navigate to="/inicio" replace />
+  if (session && !loading) {
+    // Un vendedor o escáner logueado que quiere su productora: directo a ponerle el nombre.
+    const sumarProductora = profile?.rol === 'VENDEDOR' || profile?.rol === 'ESCANER'
+    return <Navigate to={sumarProductora ? '/registro/google' : '/inicio'} replace />
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -45,6 +51,15 @@ export function RegisterPage() {
     else setRevisarEmail(true)
   }
 
+  async function onGoogle() {
+    setError(null)
+    try {
+      await registrarseConGoogle()
+    } catch (err) {
+      setError(mensajeError(err))
+    }
+  }
+
   if (revisarEmail) {
     return (
       <AuthLayout titulo="Revisá tu email">
@@ -57,6 +72,10 @@ export function RegisterPage() {
 
   return (
     <AuthLayout titulo="Creá tu cuenta" descripcion="Registrá tu productora y empezá a vender entradas con QR." accion={{ to: '/login', label: 'Iniciar sesión' }}>
+      <BotonGoogle onClick={() => void onGoogle()}>Registrarme con Google</BotonGoogle>
+
+      <SeparadorAuth texto="o con tu email" />
+
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="nombre">Nombre de la productora</Label>

@@ -336,7 +336,7 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
-# Google OAuth: login EXCLUSIVO de vendedores (CLAUDE.md §2.1).
+# Google OAuth: registro/login de productoras (CLAUDE.md §3.1) y login de vendedores y escáneres (§2.1).
 # Para habilitarlo en local: crear credenciales OAuth en Google Cloud, poner en .env
 # SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID y SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET y cambiar enabled = true.
 # Redirect URI autorizada en Google: http://127.0.0.1:55421/auth/v1/callback

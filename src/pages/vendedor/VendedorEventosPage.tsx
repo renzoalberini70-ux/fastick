@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { EstadoBadge } from '@/components/EstadoBadge'
 import { PantallaCarga } from '@/components/PantallaCarga'
+import { SumarProductora } from '@/components/SumarProductora'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatFechaCorta } from '@/lib/format'
 import { listarEventosVendedor } from '@/services/vendedor'
@@ -36,6 +37,7 @@ export function VendedorEventosPage() {
           </Card>
         </Link>
       ))}
+      <SumarProductora />
     </div>
   )
 }

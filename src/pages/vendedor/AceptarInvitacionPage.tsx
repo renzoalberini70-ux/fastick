@@ -14,26 +14,38 @@ export function AceptarInvitacionPage() {
   const { session, profile, loading, refreshProfile, signOut } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [sinInvitacion, setSinInvitacion] = useState(false)
   const [cambiando, setCambiando] = useState(false)
   const ejecutado = useRef(false)
 
   useEffect(() => {
     if (loading || !session || ejecutado.current) return
     ejecutado.current = true
-    // Productora o superadmin que entró con Google usando su mismo email (Supabase vincula
-    // la identidad verificada a su cuenta): va a su panel. Nunca recibe permisos de vendedor.
-    if (profile && (profile.rol === 'PRODUCTORA' || profile.rol === 'SUPERADMIN')) {
+    // Superadmin (Supabase vincula Google a su cuenta si es su mismo email): nunca recibe invitaciones.
+    if (profile?.rol === 'SUPERADMIN') {
       navigate(rutaInicial(profile.rol), { replace: true })
+      return
+    }
+    // Productora: acepta las invitaciones que tenga para vender/escanear en eventos de otras
+    // productoras (si no tiene ninguna no pasa nada) y elige panel.
+    if (profile?.rol === 'PRODUCTORA') {
+      aceptarInvitaciones()
+        .catch(() => undefined)
+        .finally(() => {
+          void refreshProfile().then(() => navigate('/elegir', { replace: true }))
+        })
       return
     }
     aceptarInvitaciones()
       .then(async (res) => {
         if (!res.ok) {
           setError(mensajeAceptacion(res.motivo))
+          // Cuenta de Google nueva y sin invitaciones: puede querer registrar su productora.
+          setSinInvitacion(res.motivo === 'SIN_INVITACION' && !profile)
           return
         }
         await refreshProfile()
-        navigate(res.rol ? rutaInicial(res.rol) : '/inicio', { replace: true })
+        navigate('/elegir', { replace: true })
       })
       .catch(() => setError(mensajeAceptacion()))
   }, [loading, session, profile, refreshProfile, navigate])
@@ -48,7 +60,15 @@ export function AceptarInvitacionPage() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
         <p className="text-sm text-muted-foreground">Cuenta usada: {session?.user.email}</p>
-        <div className="flex gap-2">
+        {sinInvitacion && (
+          <div className="rounded-2xl border p-4 text-sm">
+            <p className="text-muted-foreground">¿Producís eventos? Podés registrar tu productora con esta misma cuenta de Google.</p>
+            <ButtonLink className="mt-3" to="/registro/google">
+              Registrar mi productora
+            </ButtonLink>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             disabled={cambiando}

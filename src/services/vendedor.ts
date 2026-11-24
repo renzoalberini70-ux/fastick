@@ -49,11 +49,18 @@ export async function obtenerInvitacion(token: string): Promise<InvitacionPublic
   return data as InvitacionPublica | null
 }
 
-/** Eventos donde el vendedor tiene invitación ACEPTADA (RLS filtra el resto). */
+/**
+ * Eventos donde el usuario tiene invitación de vendedor ACEPTADA (RLS filtra el resto).
+ * Si además es productora, RLS también le devuelve sus propios eventos: esos van en su panel, no acá.
+ */
 export async function listarEventosVendedor(): Promise<EventoConTandas[]> {
+  const { data: sesion } = await supabase.auth.getSession()
+  const uid = sesion.session?.user.id
+  if (!uid) return []
   const { data, error } = await supabase
     .from('events')
     .select('*, price_tiers(*)')
+    .neq('productora_id', uid)
     .order('fecha', { ascending: true })
   if (error) throw error
   return data.map(conFlyerAccesible)
@@ -81,7 +88,7 @@ export function mensajeAceptacion(motivo?: MotivoAceptacion): string {
     case 'EMAIL_NO_VERIFICADO':
       return 'Tu email de Google no está verificado.'
     case 'ROL_INCOMPATIBLE':
-      return 'Este email ya está registrado como productora o administrador, así que no puede usarse como vendedor ni para escanear.'
+      return 'Este email pertenece a otra cuenta de FastTick o a un administrador, así que no puede usarse para vender ni escanear con esta cuenta.'
     case 'CUENTA_SUSPENDIDA':
       return 'Tu cuenta está suspendida.'
     case 'SOLO_ESCANEO':

@@ -24,7 +24,7 @@ export function LoginPage() {
 
   if (!loading && session && profile) {
     const from = (location.state as { from?: string } | null)?.from
-    return <Navigate to={from ?? rutaInicial(profile.rol)} replace />
+    return <Navigate to={from ?? (profile.rol === 'SUPERADMIN' ? rutaInicial(profile.rol) : '/elegir')} replace />
   }
 
   async function onSubmit(e: FormEvent) {
@@ -52,7 +52,7 @@ export function LoginPage() {
   return (
     <AuthLayout titulo="Iniciá sesión" descripcion="Entrá para gestionar tus eventos y tus ventas." accion={{ to: '/registro', label: 'Crear cuenta' }}>
       <BotonGoogle onClick={() => void onGoogle()} />
-      <p className="mt-2 text-center text-xs text-white/45">Para vendedores y personal de escaneo invitados.</p>
+      <p className="mt-2 text-center text-xs text-white/45">Productoras registradas con Google, vendedores y personal de escaneo.</p>
 
       <SeparadorAuth texto="o con tu email" />
 

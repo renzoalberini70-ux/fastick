@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ChevronRight, ScanLine } from 'lucide-react'
 import { Medidor } from '@/components/graficos/BarraSegmentada'
 import { PantallaCarga } from '@/components/PantallaCarga'
+import { SumarProductora } from '@/components/SumarProductora'
 import { Card, CardContent } from '@/components/ui/card'
 import { mensajeError } from '@/lib/errors'
 import { formatFecha, formatNumero } from '@/lib/format'
@@ -59,6 +60,7 @@ export function EscanerEventosPage() {
           </li>
         ))}
       </ul>
+      <SumarProductora />
     </div>
   )
 }

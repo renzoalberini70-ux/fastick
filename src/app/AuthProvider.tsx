@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: sessionLoading || (Boolean(userId) && profileQuery.isPending),
     refreshProfile: async () => {
       await queryClient.invalidateQueries({ queryKey: ['profile', userId] })
+      await queryClient.invalidateQueries({ queryKey: ['paneles'] })
     },
     signOut: async () => {
       await supabase.auth.signOut()

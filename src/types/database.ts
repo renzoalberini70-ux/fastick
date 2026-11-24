@@ -343,11 +343,17 @@ isOneToOne: false
 "obtener_evento_publico":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"mis_paneles":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "obtener_invitacion":
 { Args: { "p_token": string }; Returns: Json
                            },
 "rechazar_compra_creditos":
 { Args: { "p_transaction_id": string }; Returns: undefined
+                           },
+"registrar_productora_google":
+{ Args: { "p_nombre": string }; Returns: Json
                            },
 "resumen_escaneo":
 { Args: { "p_event_id": string }; Returns: Json

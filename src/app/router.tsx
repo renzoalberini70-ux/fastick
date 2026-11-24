@@ -34,7 +34,11 @@ export const router = createBrowserRouter([
       { path: '/recuperar', lazy: async () => ({ Component: (await import('@/pages/auth/RecuperarPage')).RecuperarPage }) },
       { path: '/restablecer', lazy: async () => ({ Component: (await import('@/pages/auth/RestablecerPage')).RestablecerPage }) },
       { path: '/registro', element: <RegisterPage /> },
+      // Vuelta de Google al registrar una productora: pide el nombre y crea el perfil.
+      { path: '/registro/google', lazy: async () => ({ Component: (await import('@/pages/auth/RegistroGooglePage')).RegistroGooglePage }) },
       { path: '/inicio', element: <InicioPorRol /> },
+      // Cuentas con varios paneles (productora + vendedor/escaneo para otras productoras).
+      { path: '/elegir', lazy: async () => ({ Component: (await import('@/pages/ElegirPanelPage')).ElegirPanelPage }) },
       { path: '/sin-acceso', element: <SinAccesoPage /> },
 
       {
@@ -102,7 +106,8 @@ export const router = createBrowserRouter([
       {
         path: '/vendedor',
         element: (
-          <RequireRole roles={['VENDEDOR']}>
+          // Una productora también puede vender para otras (con invitación aceptada; lo valida RLS).
+          <RequireRole roles={['VENDEDOR', 'PRODUCTORA']}>
             <Outlet />
           </RequireRole>
         ),
@@ -127,7 +132,8 @@ export const router = createBrowserRouter([
       {
         path: '/escaner',
         element: (
-          <RequireRole roles={['ESCANER']}>
+          // Escáneres, y vendedores/productoras invitados a escanear (eventos_para_escanear filtra en la base).
+          <RequireRole roles={['ESCANER', 'VENDEDOR', 'PRODUCTORA']}>
             <Outlet />
           </RequireRole>
         ),
